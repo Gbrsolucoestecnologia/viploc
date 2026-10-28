@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIP Loc — Locação de motos</title>
+<meta name="description" content="Alugue sua moto por semana ou por mês e comece a trabalhar nos apps de entrega e corrida. Manutenção em dia, moto rastreada e suporte de verdade. VIP Loc — Fortaleza, CE.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="VIP Loc — Locação de motos">
+<meta property="og:description" content="Sua moto pronta pra rodar e faturar. Planos semanais, quinzenais e mensais.">
+<meta property="og:image" content="assets/img/fachada-loja.jpg">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  // Mostra a abertura só na primeira visita da sessão (e nunca com "reduzir movimento").
+  (function () {
+    var seen = false;
+    try { seen = sessionStorage.getItem('vl-intro') === '1'; } catch (e) {}
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (seen || reduce) document.documentElement.classList.add('no-intro');
+  })();
+</script>
+<style>.no-intro .intro { display: none !important; }</style>
+</head>
+<body>
+
+<!-- ABERTURA: a moto da logomarca entra acelerando, freia e revela o nome -->
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-stage">
+    <div class="intro-logo">
+      <div class="intro-moto">
+        <span class="speed"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="dust"></span>
+        <img src="assets/img/moto-emblema.png" alt="" width="496" height="428">
+        <span class="shine"></span>
+      </div>
+      <div class="intro-word">
+        <img src="assets/img/logo-texto.png" alt="" width="816" height="302">
+        <span class="shine"></span>
+      </div>
+    </div>
+    <div class="intro-road"></div>
+    <span class="intro-tag">Liberdade sobre duas rodas</span>
+  </div>
+  <button type="button" class="intro-skip" id="intro-skip">Pular</button>
+</div>
+
+<!-- NAV -->
+<header class="site-header">
+  <nav class="wrap" aria-label="Principal">
+    <a href="#topo" class="brand"><img src="assets/img/logo.png" alt="VIP Loc — Locação de motos" width="1356" height="450"></a>
+    <div class="nav-links">
+      <a href="#a-loja">A loja</a>
+      <a href="#planos">Planos</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#requisitos">Requisitos</a>
+      <a href="#duvidas">Dúvidas</a>
+    </div>
+    <a href="#contato" class="nav-cta" data-whatsapp>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>
+      Alugar agora
+    </a>
+  </nav>
+</header>
+
+<main>
+
+<!-- HERO -->
+<section id="topo" class="wrap hero">
+  <div class="hero-copy">
+    <span class="pill reveal"><span class="dot"></span>Locação de motos para aplicativos</span>
+    <h1 class="reveal" data-delay="1">Sua moto pronta pra <span class="accent">rodar e faturar.</span></h1>
+    <p class="hero-text reveal" data-delay="2">Alugue sua moto por semana ou por mês e comece a trabalhar nos apps de entrega e corrida. Manutenção em dia, moto rastreada e suporte de verdade — você só se preocupa em rodar.</p>
+    <div class="hero-actions reveal" data-delay="3">
+      <a href="#contato" class="btn btn-primary" data-whatsapp>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>
+        Chamar no WhatsApp
+      </a>
+      <a href="#planos" class="btn btn-ghost">Ver planos</a>
+    </div>
+    <div class="checks reveal" data-delay="3">
+      <span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E3A82B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Sem consulta burocrática</span>
+      <span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E3A82B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Retirada rápida</span>
+      <span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E3A82B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Planos flexíveis</span>
+    </div>
+  </div>
+
+  <div class="hero-media reveal" data-delay="2">
+    <div class="hero-photo">
+      <img src="assets/img/fachada-loja.jpg" alt="Fachada da loja VIP Loc com motos expostas" width="1671" height="941">
+    </div>
+    <div class="badge badge-gps">
+      <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0D0D0D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+      <span><strong>Moto rastreada</strong><small>GPS 24h na frota toda</small></span>
+    </div>
+    <div class="badge badge-price">
+      <span class="lbl">A partir de</span>
+      <span class="val">[R$ VALOR]<small>/semana</small></span>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFÍCIOS -->
+<section class="benefits" aria-labelledby="beneficios-titulo">
+  <div class="wrap inner">
+    <div class="section-head">
+      <h2 id="beneficios-titulo" class="display reveal">Por que alugar com a <span class="accent">VIP Loc</span></h2>
+      <p class="lead reveal" data-delay="1">Moto parada é dinheiro perdido. A gente cuida da moto pra você não perder nenhuma corrida.</p>
+    </div>
+    <div class="grid-4">
+      <div class="card reveal">
+        <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E3A82B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5z"/></svg></span>
+        <h3>Manutenção em dia</h3>
+        <p>Revisões preventivas programadas pra moto não te deixar na mão no meio do turno.</p>
+      </div>
+      <div class="card reveal" data-delay="1">
+        <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E3A82B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <h3>Rastreador GPS</h3>
+        <p>Toda moto é monitorada. Mais segurança pra você e pra frota, de dia e de noite.</p>
+      </div>
+      <div class="card reveal" data-delay="2">
+        <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E3A82B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+        <h3>Documentação ok</h3>
+        <p>Motos com documento e licenciamento em dia, prontas pra cadastrar nos aplicativos.</p>
+      </div>
+      <div class="card reveal" data-delay="3">
+        <span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E3A82B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></span>
+        <h3>Suporte rápido</h3>
+        <p>Deu problema? Chama no WhatsApp e a gente resolve sem enrolação.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- A LOJA / FOTOS -->
+<section id="a-loja" class="store" aria-labelledby="loja-titulo">
+  <div class="wrap inner">
+    <div class="section-head">
+      <div class="stack reveal">
+        <span class="eyebrow">A loja</span>
+        <h2 id="loja-titulo" class="display">Chegou, assinou, <span class="accent">saiu rodando</span></h2>
+      </div>
+      <p class="lead reveal" data-delay="1">Atendimento presencial, motos revisadas à pronta-entrega e a chave na sua mão no mesmo dia.</p>
+    </div>
+    <div class="gallery">
+      <figure class="main reveal">
+        <div class="frame">
+          <span class="tag">A loja</span>
+          <img src="assets/img/fachada-loja.jpg" alt="Fachada da loja VIP Loc à noite" width="1671" height="941" loading="lazy">
+        </div>
+        <figcaption>Nossa loja, pronta pra te receber.</figcaption>
+      </figure>
+      <figure class="reveal" data-delay="1">
+        <div class="frame">
+          <span class="tag">O contrato</span>
+          <img src="assets/img/assinatura-contrato.jpg" alt="Cliente assinando o contrato de locação no balcão da VIP Loc com o atendente" width="524" height="657" loading="lazy">
+        </div>
+        <figcaption>A assinatura do contrato: rápida e sem burocracia.</figcaption>
+      </figure>
+      <figure class="reveal" data-delay="2">
+        <div class="frame">
+          <span class="tag">As chaves</span>
+          <img src="assets/img/entrega-chaves.jpg" alt="Atendente da VIP Loc entregando a chave da moto para a cliente" width="511" height="657" loading="lazy">
+        </div>
+        <figcaption>A entrega das chaves no mesmo dia.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- PLANOS -->
+<section id="planos" class="plans" aria-labelledby="planos-titulo">
+  <div class="wrap inner">
+    <div class="center-head reveal">
+      <span class="eyebrow">Planos</span>
+      <h2 id="planos-titulo" class="display">Escolha o plano que cabe na sua rotina</h2>
+      <p>Pagamento simples, sem surpresa. Quanto maior o período, menor o valor por semana.</p>
+    </div>
+    <div class="plan-grid">
+      <div class="plan reveal">
+        <div><h3>Semanal</h3><p class="sub">Pra quem quer começar já.</p></div>
+        <div class="price">[R$ VALOR]<small>/semana</small></div>
+        <ul>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0D0D0D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Moto rastreada</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0D0D0D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Manutenção preventiva</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0D0D0D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Suporte pelo WhatsApp</li>
+        </ul>
+        <a href="#contato" class="cta" data-whatsapp="Olá! Tenho interesse no plano Semanal da VIP Loc.">Quero o semanal</a>
+      </div>
+
+      <div class="plan featured reveal" data-delay="1">
+        <span class="ribbon">Melhor custo-benefício</span>
+        <div><h3>Mensal</h3><p class="sub">Pra quem roda todo dia.</p></div>
+        <div class="price">[R$ VALOR]<small>/mês</small></div>
+        <ul>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E3A82B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Tudo do plano semanal</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E3A82B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Menor valor por semana</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E3A82B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Prioridade no atendimento</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E3A82B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>[Benefício extra]</li>
+        </ul>
+        <a href="#contato" class="cta" data-whatsapp="Olá! Tenho interesse no plano Mensal da VIP Loc.">Quero o mensal</a>
+      </div>
+
+      <div class="plan reveal" data-delay="2">
+        <div><h3>Quinzenal</h3><p class="sub">Meio-termo pra testar a rotina.</p></div>
+        <div class="price">[R$ VALOR]<small>/15 dias</small></div>
+        <ul>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0D0D0D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Moto rastreada</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0D0D0D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Manutenção preventiva</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0D0D0D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Suporte pelo WhatsApp</li>
+        </ul>
+        <a href="#contato" class="cta" data-whatsapp="Olá! Tenho interesse no plano Quinzenal da VIP Loc.">Quero o quinzenal</a>
+      </div>
+    </div>
+    <p class="note">Caução de [R$ VALOR] na retirada, devolvida ao fim do contrato. Valores sujeitos a análise.</p>
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section id="como-funciona" class="steps" aria-labelledby="como-titulo">
+  <div class="wrap inner">
+    <h2 id="como-titulo" class="display reveal">Da conversa à corrida em <span class="accent">4 passos</span></h2>
+    <ol>
+      <li class="reveal"><span class="num">01</span><h3>Chame no WhatsApp</h3><p>Fale com a gente, tire dúvidas e escolha o plano ideal.</p></li>
+      <li class="reveal" data-delay="1"><span class="num">02</span><h3>Envie os documentos</h3><p>CNH, documento com foto e comprovante de residência, tudo pelo celular.</p></li>
+      <li class="reveal" data-delay="2"><span class="num">03</span><h3>Assine o contrato</h3><p>Aprovação rápida, contrato claro e pagamento da caução.</p></li>
+      <li class="reveal" data-delay="3"><span class="num">04</span><h3>Retire e rode</h3><p>Pegue sua moto revisada e comece a faturar nos apps.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- REQUISITOS -->
+<section id="requisitos" class="reqs" aria-labelledby="req-titulo">
+  <div class="box reveal">
+    <div class="copy">
+      <span class="eyebrow">Requisitos</span>
+      <h2 id="req-titulo" class="display">O que você precisa pra alugar</h2>
+      <p>Processo simples e rápido. Separou os documentos, é só chamar.</p>
+    </div>
+    <ul>
+      <li><span class="chk"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0D0D0D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>CNH categoria A válida (com EAR)</li>
+      <li><span class="chk"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0D0D0D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>Idade mínima de [XX] anos</li>
+      <li><span class="chk"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0D0D0D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>Comprovante de residência atualizado</li>
+      <li><span class="chk"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0D0D0D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>Caução de [R$ VALOR] na retirada</li>
+    </ul>
+  </div>
+</section>
+
+<!-- DÚVIDAS -->
+<section id="duvidas" class="faq" aria-labelledby="faq-titulo">
+  <div class="wrap inner">
+    <h2 id="faq-titulo" class="display reveal">Dúvidas frequentes</h2>
+    <div class="faq-list reveal" data-delay="1">
+      <details open>
+        <summary>Posso usar a moto em qualquer aplicativo?<span class="plus"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E3A82B" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <p>Sim. A moto pode ser cadastrada nos principais apps de entrega e de corrida. A gente orienta você no cadastro, se precisar.</p>
+      </details>
+      <details>
+        <summary>E se a moto der problema?<span class="plus"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E3A82B" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <p>Chama a gente no WhatsApp. A manutenção preventiva é por nossa conta e, em caso de defeito, a gente resolve o mais rápido possível pra você voltar a rodar. [Detalhar política de moto reserva]</p>
+      </details>
+      <details>
+        <summary>Tem limite de quilometragem?<span class="plus"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E3A82B" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <p>[Explicar se existe limite de km por semana/mês e o que acontece se passar.]</p>
+      </details>
+      <details>
+        <summary>Como funciona o pagamento?<span class="plus"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E3A82B" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <p>O pagamento é feito por [Pix / cartão / boleto], no início de cada período do plano. A caução é paga na retirada e devolvida ao fim do contrato.</p>
+      </details>
+      <details>
+        <summary>Quem paga combustível e multas?<span class="plus"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#E3A82B" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <p>O combustível é por conta do locatário. Multas de trânsito durante o período de locação são de responsabilidade de quem está com a moto. [Ajustar conforme o contrato]</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section id="contato" class="final-cta" aria-labelledby="cta-titulo">
+  <img class="ghost-moto" src="assets/img/moto-emblema.png" alt="" aria-hidden="true" width="496" height="428" loading="lazy">
+  <div class="wrap inner">
+    <div class="copy reveal">
+      <h2 id="cta-titulo">Bora rodar?</h2>
+      <p>Mais mobilidade para o seu dia a dia. Chama a VIP Loc no WhatsApp e saia de moto ainda esta semana.</p>
+    </div>
+    <div class="actions reveal" data-delay="1">
+      <a href="#contato" class="btn btn-dark" data-whatsapp>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>
+        Falar no WhatsApp
+      </a>
+      <span class="phone">[(85) 9XXXX-XXXX]</span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- RODAPÉ -->
+<footer class="site-footer">
+  <div class="wrap cols">
+    <div class="col">
+      <img src="assets/img/logo.png" alt="VIP Loc — Locação de motos" width="1356" height="450" loading="lazy">
+      <span>Liberdade sobre duas rodas.</span>
+      <span>CNPJ [00.000.000/0000-00]</span>
+    </div>
+    <div class="col">
+      <strong>Endereço</strong>
+      <span>[Rua, número — Bairro]</span>
+      <span>Fortaleza, CE</span>
+    </div>
+    <div class="col">
+      <strong>Contato</strong>
+      <a href="#contato" data-whatsapp>[WhatsApp]</a>
+      <span>[@instagram]</span>
+    </div>
+  </div>
+  <div class="legal">
+    <p class="wrap">© 2026 VIP Loc. Todos os direitos reservados.</p>
+  </div>
+</footer>
+
+<a href="#contato" class="wa-float" data-whatsapp aria-label="Falar com a VIP Loc no WhatsApp">
+  <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.3-1.95 1.35-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.92-4.66-4.1-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34h.52c.17 0 .39-.06.61.47.24.56.79 1.93.86 2.07.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.66-.17 1.34z"/></svg>
+</a>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>
