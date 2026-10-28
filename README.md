@@ -1,38 +1,42 @@
 # VIP Loc — Landing page
 
-Landing page da **VIP Loc — Locação de motos** (Fortaleza, CE). Site estático: HTML, CSS e JS puros, sem build.
+Landing page da **VIP Loc — Locação de Motos** (Fortaleza, CE), para entregadores e motoristas de aplicativo.
 
-## Como abrir
+React + Vite + TypeScript + Tailwind CSS v4 + Framer Motion + lucide-react.
 
-Abra o `index.html` no navegador, ou sirva a pasta:
+## Rodar
 
 ```bash
-python3 -m http.server 8000
-# http://localhost:8000
+npm install
+npm run dev      # desenvolvimento em http://localhost:5173
+npm run build    # gera o site em dist/
+npm run preview  # testa o build
 ```
 
-Para publicar de graça: GitHub → Settings → Pages → *Deploy from a branch* → escolha esta branch e a pasta `/ (root)`.
+A pasta `dist/` pode ir para qualquer hospedagem estática (Vercel, Netlify, GitHub Pages, Hostinger…).
 
-## Abertura animada
+## Onde editar
 
-A moto da própria logomarca (`assets/img/moto-emblema.png`) entra acelerando com rastros de velocidade, freia com um leve balanço e poeira, e "puxa" o nome VIP LOC, seguido de um reflexo dourado. Aparece uma vez por sessão, tem botão **Pular** (ou tecla Esc) e é desativada para quem usa "reduzir movimento".
+| O quê | Arquivo |
+| --- | --- |
+| WhatsApp, endereço, horário, Instagram, CNPJ, preço "a partir de", caução | `src/config.ts` |
+| Motos da frota (modelo, ano, consumo, disponível, foto) | `src/data/frota.ts` |
+| Planos e preços | `src/data/planos.ts` |
+| Perguntas frequentes | `src/data/faq.ts` |
+| Números com contador | `src/components/Numeros.tsx` |
+| Imagens (logo, fachada, fotos) | `public/img/` |
 
-## O que preencher
+Tudo que está entre colchetes `[...]` é texto provisório para trocar pelo real.
 
-Procure por colchetes `[...]` no `index.html`:
+**Fotos da frota:** salve em `public/img/frota/` e preencha `foto: '/img/frota/nome.jpg'` na moto. Sem foto, o card mostra o espaço "Foto da moto".
 
-- Valores dos planos e da caução (`[R$ VALOR]`)
-- Idade mínima, telefone, CNPJ, endereço, Instagram
-- Respostas do FAQ marcadas com `[...]`
+**Mapa e "Como chegar":** usam `mapaBusca` em `src/config.ts`. Coloque o endereço completo ou o nome exato da loja no Google Maps.
 
-O número do WhatsApp fica em `assets/js/main.js` (`WHATSAPP_NUMERO`, só dígitos com 55 + DDD). Todos os botões de WhatsApp usam esse número.
+## Seções
 
-## Estrutura
+Abertura animada → Header fixo (menu hambúrguer no celular) → Hero → Vantagens → Nossa frota → faixa de slogans → A loja → Planos → Como funciona (estrada com motinho que avança com a rolagem) → Números → Orçamento (formulário que envia pelo WhatsApp) → faixa de slogans → Localização → Dúvidas → CTA final → Rodapé. Botão flutuante do WhatsApp.
 
-```
-index.html
-assets/css/style.css
-assets/js/main.js
-assets/img/   logo, emblema da moto, wordmark, fotos da loja
-assets/fonts/ Archivo e Manrope (SIL Open Font License)
-```
+## Animações
+
+- Abertura só na primeira visita (fica salva no navegador), com botão **Pular** e tecla Esc.
+- Com "reduzir movimento" ativado no sistema, a abertura não aparece e as animações são desligadas.
