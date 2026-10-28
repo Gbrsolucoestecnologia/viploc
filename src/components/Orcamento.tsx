@@ -52,7 +52,8 @@ function Erro({ id, msg }: { id: string; msg?: string }) {
 export function Orcamento({ plano, onPlano }: Props) {
   const [erros, setErros] = useState<Erros>({})
   const [telefone, setTelefone] = useState('')
-  const [enviado, setEnviado] = useState(false)
+  // Link pronto do WhatsApp, mostrado também como botão caso o navegador bloqueie a nova aba.
+  const [linkPronto, setLinkPronto] = useState<string | null>(null)
 
   const borda = (k: keyof Erros) => (erros[k] ? 'border-[#f87171]' : 'border-line-2')
   const aria = (k: keyof Erros) => (erros[k] ? { 'aria-invalid': true, 'aria-describedby': `erro-${k}` } : {})
@@ -82,8 +83,9 @@ export function Orcamento({ plano, onPlano }: Props) {
     ]
     const msg = String(d.get('mensagem') ?? '').trim()
     if (msg) linhas.push(`*Mensagem:* ${msg}`)
-    window.open(whatsappLink(linhas.join('\n')), '_blank', 'noopener')
-    setEnviado(true)
+    const link = whatsappLink(linhas.join('\n'))
+    window.open(link, '_blank', 'noopener')
+    setLinkPronto(link)
   }
 
   return (
@@ -191,9 +193,23 @@ export function Orcamento({ plano, onPlano }: Props) {
           <button type="submit" className="btn-gold w-full">
             <Send size={19} /> Enviar pelo WhatsApp
           </button>
-          <p role="status" className="min-h-5 text-center text-sm text-muted">
-            {enviado ? 'Pronto! Se o WhatsApp não abriu, toque no botão de novo.' : 'Seus dados vão só pro WhatsApp da VIP Loc.'}
-          </p>
+          <div role="status" className="flex min-h-5 flex-col items-center gap-3 text-center text-sm text-muted">
+            {linkPronto ? (
+              <>
+                <span>Mensagem pronta! Se o WhatsApp não abriu sozinho, toque aqui:</span>
+                <a
+                  href={linkPronto}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#25d366] px-5 font-bold text-white transition hover:brightness-110"
+                >
+                  <WhatsAppIcon size={20} /> Abrir o WhatsApp
+                </a>
+              </>
+            ) : (
+              'Seus dados vão só pro WhatsApp da VIP Loc.'
+            )}
+          </div>
         </motion.form>
       </div>
     </section>

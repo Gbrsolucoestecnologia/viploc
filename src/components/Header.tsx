@@ -34,7 +34,7 @@ export function Header() {
     >
       <nav aria-label="Principal" className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-3 sm:px-6">
         <a href="#topo" className="shrink-0" onClick={() => setOpen(false)}>
-          <img src="/img/logo-480.webp" alt="VIP Loc — Locação de motos" width={480} height={159} className="h-11 w-auto mix-blend-lighten sm:h-13" />
+          <img src="img/logo-480.webp" alt="VIP Loc — Locação de motos" width={480} height={159} className="h-11 w-auto mix-blend-lighten sm:h-13" />
         </a>
 
         <div className="hidden items-center gap-7 text-[15px] font-semibold lg:flex">

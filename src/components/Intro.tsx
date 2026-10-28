@@ -90,7 +90,7 @@ export function Intro() {
 
       <div ref={stageRef} className="relative flex w-[min(720px,88vw)] flex-col items-center gap-5 sm:gap-7">
         <motion.img
-          src="/img/logo.webp"
+          src="img/logo.webp"
           alt=""
           width={1356}
           height={450}
@@ -133,7 +133,7 @@ export function Intro() {
               />
             ))}
           </div>
-          <img src="/img/moto-emblema.webp" alt="" width={496} height={428} className="relative w-full drop-shadow-[0_0_24px_rgba(227,168,43,0.55)]" />
+          <img src="img/moto-emblema.webp" alt="" width={496} height={428} className="relative w-full drop-shadow-[0_0_24px_rgba(227,168,43,0.55)]" />
         </motion.div>
       </motion.div>
 

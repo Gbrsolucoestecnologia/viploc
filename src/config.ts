@@ -105,10 +105,10 @@ export const depoimentos: { nome: string; info: string; texto: string; foto?: st
 // ---------- Galeria da loja ----------
 // Sem `foto`, aparece o espaço reservado. Fotos ficam em public/img/.
 export const galeria: { titulo: string; alt: string; foto?: string }[] = [
-  { titulo: 'Fachada', alt: 'Fachada da loja VIP Loc à noite, com iluminação dourada', foto: '/img/fachada-loja.webp' },
+  { titulo: 'Fachada', alt: 'Fachada da loja VIP Loc à noite, com iluminação dourada', foto: 'img/fachada-loja.webp' },
   { titulo: 'Cliente chegando na loja', alt: 'Cliente chegando na loja VIP Loc' },
-  { titulo: 'Entrega da chave no balcão', alt: 'Atendente da VIP Loc entregando a chave da moto para a cliente', foto: '/img/entrega-chaves.webp' },
-  { titulo: 'Interior da loja', alt: 'Interior da loja VIP Loc: balcão de atendimento com clientes assinando o contrato', foto: '/img/assinatura-contrato.webp' },
+  { titulo: 'Entrega da chave no balcão', alt: 'Atendente da VIP Loc entregando a chave da moto para a cliente', foto: 'img/entrega-chaves.webp' },
+  { titulo: 'Interior da loja', alt: 'Interior da loja VIP Loc: balcão de atendimento com clientes assinando o contrato', foto: 'img/assinatura-contrato.webp' },
 ]
 
 // ---------- Links (gerados a partir dos dados acima) ----------

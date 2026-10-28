@@ -1,6 +1,6 @@
 // Motos da seção "Nossa frota". Edite à vontade: cada item vira um card.
 // Foto: salve em public/img/frota/ (de preferência .webp) e preencha `foto`,
-// ex.: foto: '/img/frota/moto-1.webp'. Sem foto, aparece o espaço "Foto da moto".
+// ex.: foto: 'img/frota/moto-1.webp'. Sem foto, aparece o espaço "Foto da moto".
 
 export type Moto = {
   modelo: string

@@ -46,7 +46,7 @@ export function ComoFunciona() {
             <div className="absolute inset-x-2 top-1/2 h-0.5 -translate-y-1/2 bg-[repeating-linear-gradient(90deg,#4a4a4a_0_18px,transparent_18px_34px)]" />
             <motion.div style={{ width: pos }} className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-gold-dark via-gold to-gold-light shadow-[0_0_18px_rgba(227,168,43,0.6)]" />
             <motion.img
-              src="/img/moto-emblema-160.webp"
+              src="img/moto-emblema-160.webp"
               alt=""
               style={{ left: pos }}
               className="absolute top-1/2 w-16 -translate-x-1/2 -translate-y-[78%] drop-shadow-[0_0_14px_rgba(227,168,43,0.7)]"
@@ -58,7 +58,7 @@ export function ComoFunciona() {
             <div className="absolute inset-y-2 left-1/2 w-0.5 -translate-x-1/2 bg-[repeating-linear-gradient(180deg,#4a4a4a_0_18px,transparent_18px_34px)]" />
             <motion.div style={{ height: pos }} className="absolute inset-x-0 top-0 rounded-full bg-gradient-to-b from-gold-dark via-gold to-gold-light shadow-[0_0_18px_rgba(227,168,43,0.6)]" />
             <motion.img
-              src="/img/moto-emblema-160.webp"
+              src="img/moto-emblema-160.webp"
               alt=""
               style={{ top: pos }}
               className="absolute left-1/2 w-12 max-w-none -translate-x-1/2 -translate-y-1/2 rotate-90 drop-shadow-[0_0_14px_rgba(227,168,43,0.7)]"

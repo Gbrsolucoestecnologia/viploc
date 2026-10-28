@@ -5,7 +5,7 @@ export function Footer() {
     <footer className="bg-ink pb-20 sm:pb-0">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 text-sm text-muted sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="flex flex-col gap-3">
-          <img src="/img/logo-480.webp" alt="VIP Loc — Locação de motos" width={480} height={159} loading="lazy" className="h-16 w-auto self-start mix-blend-lighten" />
+          <img src="img/logo-480.webp" alt="VIP Loc — Locação de motos" width={480} height={159} loading="lazy" className="h-16 w-auto self-start mix-blend-lighten" />
           <span className="font-display font-extrabold uppercase italic tracking-wider text-text-2">Liberdade sobre duas rodas</span>
           <span>CNPJ {config.cnpj}</span>
         </div>
