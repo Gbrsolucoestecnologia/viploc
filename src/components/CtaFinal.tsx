@@ -7,7 +7,7 @@ export function CtaFinal() {
   return (
     <section aria-labelledby="cta-titulo" className="relative overflow-hidden bg-gold text-ink">
       <motion.img
-        src="/img/moto-emblema.png"
+        src="/img/moto-emblema.webp"
         alt=""
         aria-hidden="true"
         initial={{ x: 120, opacity: 0 }}

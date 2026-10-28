@@ -1,11 +1,10 @@
 import { motion } from 'framer-motion'
 import { Check } from 'lucide-react'
-import { config, whatsappLink } from '../config'
-import { planos } from '../data/planos'
+import { config, planos, type Plano } from '../config'
 import { fadeUp, inView, stagger } from './motion'
 import { SectionHeading } from './SectionHeading'
 
-export function Planos() {
+export function Planos({ onEscolher }: { onEscolher: (id: Plano['id']) => void }) {
   return (
     <section id="planos" aria-labelledby="planos-titulo" className="bg-cream text-ink">
       <div className="mx-auto flex max-w-7xl flex-col gap-14 px-4 py-20 sm:px-6 lg:py-28">
@@ -19,7 +18,7 @@ export function Planos() {
         <motion.div {...inView} variants={stagger(0.05, 0.12)} className="grid items-stretch gap-6 md:grid-cols-3">
           {planos.map((p) => (
             <motion.article
-              key={p.nome}
+              key={p.id}
               variants={fadeUp}
               whileHover={{ y: -8 }}
               className={`shine relative flex flex-col gap-6 rounded-3xl p-8 transition-shadow hover:shadow-[0_30px_60px_-28px_rgba(0,0,0,0.45)] ${
@@ -36,7 +35,7 @@ export function Planos() {
                 <p className={`mt-1.5 text-[15px] ${p.destaque ? 'text-muted' : 'text-ink-muted'}`}>{p.descricao}</p>
               </div>
               <div className={`font-display text-[clamp(30px,3.2vw,40px)] leading-none font-black italic ${p.destaque ? 'gold-text' : ''}`}>
-                {p.preco}
+                {p.valor}
                 <span className={`ml-1 text-base font-bold not-italic ${p.destaque ? 'text-muted' : 'text-ink-muted'}`}>{p.periodo}</span>
               </div>
               <ul className="flex flex-1 flex-col gap-3 text-[15px]">
@@ -47,9 +46,8 @@ export function Planos() {
                 ))}
               </ul>
               <a
-                href={whatsappLink(`Olá! Tenho interesse no plano ${p.nome} da VIP Loc.`)}
-                target="_blank"
-                rel="noopener"
+                href="#orcamento"
+                onClick={() => onEscolher(p.id)}
                 className={`flex min-h-13 items-center justify-center rounded-xl text-base font-extrabold transition ${
                   p.destaque ? 'bg-gold text-ink hover:bg-gold-light' : 'border-2 border-ink hover:bg-ink hover:text-text'
                 }`}

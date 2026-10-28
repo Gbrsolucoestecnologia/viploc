@@ -1,9 +1,8 @@
 import { motion } from 'framer-motion'
 import { Clock, MapPin, Navigation } from 'lucide-react'
-import { comoChegarLink, config, mapaEmbedLink, whatsappLink } from '../config'
+import { comoChegarLink, config, mapaEmbedLink, wazeLink } from '../config'
 import { fadeUp, inView, stagger } from './motion'
 import { SectionHeading } from './SectionHeading'
-import { WhatsAppIcon } from './WhatsAppIcon'
 
 export function Localizacao() {
   return (
@@ -16,7 +15,7 @@ export function Localizacao() {
               Passa aqui na <span className="gold-text pr-1">loja</span>
             </span>
           }
-          text="Atendimento presencial em Fortaleza. Vem conhecer a frota e tirar suas dúvidas pessoalmente."
+          text="Atendimento presencial em Fortaleza. Vem conhecer as motos e tirar suas dúvidas pessoalmente."
         />
         <motion.div {...inView} variants={stagger(0, 0.12)} className="grid gap-5 lg:grid-cols-[1fr_1.6fr]">
           <motion.div variants={fadeUp} className="flex flex-col gap-6 rounded-[28px] border border-line bg-card p-7 sm:p-9">
@@ -38,7 +37,7 @@ export function Localizacao() {
                 <Clock size={24} />
               </span>
               <div>
-                <h3 className="font-display text-lg font-extrabold">Horário</h3>
+                <h3 className="font-display text-lg font-extrabold">Horário de funcionamento</h3>
                 {config.horario.map((h) => (
                   <p key={h} className="mt-1 text-muted">
                     {h}
@@ -47,21 +46,21 @@ export function Localizacao() {
               </div>
             </div>
             <div className="mt-auto flex flex-col gap-3 pt-2">
-              <a href={comoChegarLink} target="_blank" rel="noopener" className="btn-gold">
-                <Navigation size={19} /> Como chegar
+              <a href={comoChegarLink} target="_blank" rel="noopener" className="btn-gold min-h-16 text-lg">
+                <Navigation size={21} /> Como chegar até a loja
               </a>
-              <a href={whatsappLink()} target="_blank" rel="noopener" className="btn-outline">
-                <WhatsAppIcon size={20} /> Chamar no WhatsApp
+              <a href={wazeLink} target="_blank" rel="noopener" className="btn-outline">
+                Abrir no Waze
               </a>
             </div>
           </motion.div>
-          <motion.div variants={fadeUp} className="relative min-h-[340px] overflow-hidden rounded-[28px] border border-gold-line bg-card">
+          <motion.div variants={fadeUp} className="relative min-h-[360px] overflow-hidden rounded-[28px] border border-gold-line bg-card">
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-muted" aria-hidden="true">
               <MapPin size={36} className="text-gold" />
               <span className="text-sm font-semibold">Carregando mapa…</span>
             </div>
             <iframe
-              title="Mapa com a localização da VIP Loc em Fortaleza"
+              title={`Mapa: VIP Loc — ${config.endereco}, ${config.cidade}`}
               src={mapaEmbedLink}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"

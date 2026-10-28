@@ -86,10 +86,10 @@ export function Hero() {
         >
           <div className="relative aspect-[4/3.6] overflow-hidden rounded-[28px] border border-gold-line bg-coal shadow-[0_40px_80px_-30px_rgba(227,168,43,0.35)]">
             <motion.img
-              src="/img/fachada-loja.jpg"
+              src="/img/fachada-loja.webp"
               alt="Fachada da loja VIP Loc à noite, com motos expostas e iluminação dourada"
-              width={1671}
-              height={941}
+              width={1600}
+              height={901}
               style={{ y: imgY, scale: imgScale }}
               className="h-full w-full object-cover object-[50%_45%]"
             />

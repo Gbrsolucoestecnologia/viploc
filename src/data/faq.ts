@@ -4,7 +4,7 @@ export const faq = [
     a: 'Sim. A moto pode ser cadastrada nos principais apps de entrega e de corrida. A gente orienta você no cadastro, se precisar.',
   },
   {
-    q: 'E se a moto der problema?',
+    q: 'E se a moto quebrar?',
     a: 'Chama a gente no WhatsApp. A manutenção preventiva é por nossa conta e, em caso de defeito, a gente resolve o mais rápido possível pra você voltar a rodar. [Detalhar política de moto reserva]',
   },
   {

@@ -1,10 +1,10 @@
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
-import { FileText, KeyRound, MessageCircle, Signature } from 'lucide-react'
+import { FileText, KeyRound, Send, Signature } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { SectionHeading } from './SectionHeading'
 
 const passos = [
-  { icon: MessageCircle, titulo: 'Chame no WhatsApp', texto: 'Fale com a gente, tire dúvidas e escolha o plano ideal.' },
+  { icon: Send, titulo: 'Solicite o orçamento', texto: 'Preencha o formulário ou chame no WhatsApp e escolha o plano ideal.' },
   { icon: FileText, titulo: 'Envie os documentos', texto: 'CNH, documento com foto e comprovante de residência, tudo pelo celular.' },
   { icon: Signature, titulo: 'Assine o contrato', texto: 'Aprovação rápida, contrato claro e pagamento da caução.' },
   { icon: KeyRound, titulo: 'Retire e rode', texto: 'Pegue sua moto revisada e comece a faturar nos apps.' },
@@ -46,7 +46,7 @@ export function ComoFunciona() {
             <div className="absolute inset-x-2 top-1/2 h-0.5 -translate-y-1/2 bg-[repeating-linear-gradient(90deg,#4a4a4a_0_18px,transparent_18px_34px)]" />
             <motion.div style={{ width: pos }} className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-gold-dark via-gold to-gold-light shadow-[0_0_18px_rgba(227,168,43,0.6)]" />
             <motion.img
-              src="/img/moto-emblema.png"
+              src="/img/moto-emblema-160.webp"
               alt=""
               style={{ left: pos }}
               className="absolute top-1/2 w-16 -translate-x-1/2 -translate-y-[78%] drop-shadow-[0_0_14px_rgba(227,168,43,0.7)]"
@@ -58,7 +58,7 @@ export function ComoFunciona() {
             <div className="absolute inset-y-2 left-1/2 w-0.5 -translate-x-1/2 bg-[repeating-linear-gradient(180deg,#4a4a4a_0_18px,transparent_18px_34px)]" />
             <motion.div style={{ height: pos }} className="absolute inset-x-0 top-0 rounded-full bg-gradient-to-b from-gold-dark via-gold to-gold-light shadow-[0_0_18px_rgba(227,168,43,0.6)]" />
             <motion.img
-              src="/img/moto-emblema.png"
+              src="/img/moto-emblema-160.webp"
               alt=""
               style={{ top: pos }}
               className="absolute left-1/2 w-12 max-w-none -translate-x-1/2 -translate-y-1/2 rotate-90 drop-shadow-[0_0_14px_rgba(227,168,43,0.7)]"
@@ -78,8 +78,8 @@ export function ComoFunciona() {
                   >
                     <Icon size={24} />
                   </motion.span>
-                  <div className={`flex flex-col gap-2 pt-1 transition-opacity duration-500 lg:pt-8 ${on ? 'opacity-100' : 'opacity-45'}`}>
-                    <span className={`font-display text-4xl leading-none font-black italic ${on ? 'gold-text' : 'text-line-2'}`}>
+                  <div className={`flex flex-col gap-2 pt-1 transition-opacity duration-500 lg:pt-8 ${on ? 'opacity-100' : 'opacity-70'}`}>
+                    <span className={`font-display text-4xl leading-none font-black italic ${on ? 'gold-text' : 'text-[#6b6560]'}`}>
                       0{i + 1}
                     </span>
                     <h3 className="font-display text-xl font-extrabold">{titulo}</h3>

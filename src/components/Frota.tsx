@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { Calendar, Camera, Fuel } from 'lucide-react'
 import { whatsappLink } from '../config'
-import { frota } from '../data/frota'
+import { motos } from '../data/motos'
 import { fadeUp, inView, stagger } from './motion'
 import { SectionHeading } from './SectionHeading'
 
@@ -19,7 +19,7 @@ export function Frota() {
       />
 
       <motion.div {...inView} variants={stagger(0.05, 0.1)} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {frota.map((m) => (
+        {motos.map((m) => (
           <motion.article
             key={m.modelo}
             variants={fadeUp}
