@@ -1,55 +1,60 @@
 import { MotionConfig } from 'framer-motion'
-import { useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { AcoesContext, type Legal as QualLegal } from './components/acoes'
+import { AvisoDemo } from './components/AvisoDemo'
 import { ComoFunciona } from './components/ComoFunciona'
-import { Comparativo } from './components/Comparativo'
-import { CtaFinal } from './components/CtaFinal'
-import { Depoimentos } from './components/Depoimentos'
-import { Faq } from './components/Faq'
+import { Contato } from './components/Contato'
+import { Disponibilidade } from './components/Disponibilidade'
+import { Estrutura } from './components/Estrutura'
 import { Footer } from './components/Footer'
 import { Frota } from './components/Frota'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { Intro } from './components/Intro'
-import { Localizacao } from './components/Localizacao'
-import { Loja } from './components/Loja'
-import { Marquee } from './components/Marquee'
-import { Orcamento } from './components/Orcamento'
+import { Legal } from './components/Legal'
+import { MotoDetalhes } from './components/MotoDetalhes'
 import { Planos } from './components/Planos'
-import { Requisitos } from './components/Requisitos'
-import { Simulador } from './components/Simulador'
-import { Vantagens } from './components/Vantagens'
+import { Sobre } from './components/Sobre'
+import { Solicitacao } from './components/Solicitacao'
 import { WhatsAppFloat } from './components/WhatsAppFloat'
-import type { Plano } from './config'
 
 export default function App() {
-  // Plano escolhido nos cards de planos, já selecionado no formulário de orçamento.
-  const [plano, setPlano] = useState<Plano['id'] | ''>('')
+  const [solicitacao, setSolicitacao] = useState<{ aberta: boolean; vez: number; pre: { motoId?: string; planoId?: string } }>({ aberta: false, vez: 0, pre: {} })
+  const [motoAberta, setMotoAberta] = useState<string | null>(null)
+  const [legal, setLegal] = useState<QualLegal | null>(null)
+
+  const alugar = useCallback((pre: { motoId?: string; planoId?: string } = {}) => {
+    setMotoAberta(null)
+    setSolicitacao((s) => ({ aberta: true, vez: s.vez + 1, pre }))
+  }, [])
+  const acoes = useMemo(() => ({ alugar, verMoto: setMotoAberta, abrirLegal: setLegal }), [alugar])
+  const fecharSolicitacao = useCallback(() => setSolicitacao((s) => ({ ...s, aberta: false })), [])
+  const fecharMoto = useCallback(() => setMotoAberta(null), [])
+  const fecharLegal = useCallback(() => setLegal(null), [])
 
   return (
-    // reducedMotion="user": desliga transformações quando o sistema pede menos movimento.
+    // reducedMotion="user": desliga movimentos quando o sistema pede menos animação.
     <MotionConfig reducedMotion="user">
-      <Intro />
-      <Header />
-      <main>
-        <Hero />
-        <Vantagens />
-        <Frota />
-        <Marquee />
-        <Loja />
-        <Comparativo />
-        <Simulador />
-        <Planos onEscolher={setPlano} />
-        <ComoFunciona />
-        <Requisitos />
-        <Depoimentos />
-        <Marquee reverse />
-        <Orcamento plano={plano} onPlano={setPlano} />
-        <Localizacao />
-        <Faq />
-        <CtaFinal />
-      </main>
-      <Footer />
-      <WhatsAppFloat />
+      <AcoesContext.Provider value={acoes}>
+        <Intro />
+        <Header />
+        <main>
+          <Hero />
+          <AvisoDemo />
+          <Frota />
+          <Disponibilidade />
+          <Planos />
+          <ComoFunciona />
+          <Sobre />
+          <Estrutura />
+          <Contato />
+        </main>
+        <Footer />
+        <WhatsAppFloat />
+        <MotoDetalhes motoId={motoAberta} onClose={fecharMoto} onAlugar={(id) => alugar({ motoId: id })} />
+        <Solicitacao key={solicitacao.vez} open={solicitacao.aberta} onClose={fecharSolicitacao} inicial={solicitacao.pre} />
+        <Legal qual={legal} onClose={fecharLegal} />
+      </AcoesContext.Provider>
     </MotionConfig>
   )
 }

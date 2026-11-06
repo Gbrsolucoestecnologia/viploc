@@ -1,121 +1,59 @@
 // ============================================================
-//  VIP Loc — todos os dados editáveis do site ficam aqui.
-//  Troque tudo que está entre [colchetes] pelos dados reais.
-//  As motos da frota ficam em src/data/motos.ts.
+//  VIPLOC Motos — dados gerais do site.
+//  A frota fica em src/data/motos.ts, os planos em src/data/planos.ts
+//  e os termos/política em src/data/termos.ts.
+//  O que está entre [colchetes] ainda precisa ser fornecido pela VIPLOC.
 // ============================================================
 
 export const config = {
-  // ---------- Contato ----------
-  // WhatsApp: só dígitos, com 55 + DDD + número. Ex.: '5585999998888'
-  whatsapp: '55[NUMERO]',
-  whatsappExibicao: '(85) [9XXXX-XXXX]',
-  mensagemPadrao: 'Olá! Quero alugar uma moto com a VIP Loc.',
-  instagram: '@[instagram]',
-  instagramUrl: 'https://instagram.com/[instagram]',
-  cnpj: '[00.000.000/0000-00]',
+  // Enquanto true, o site mostra a faixa "Conteúdo demonstrativo".
+  // Mude para false quando motos, planos e valores forem os oficiais.
+  modoDemonstracao: true,
 
-  // ---------- Endereço e horário ----------
-  endereco: '[ENDEREÇO]', // ex.: 'Av. Exemplo, 123 — Bairro'
+  nome: 'VIPLOC Motos',
+  whatsapp: '5585991167115', // 55 + DDD + número
+  whatsappExibicao: '(85) 99116-7115',
+  instagram: 'https://www.instagram.com/viploc2026/',
+  instagramUsuario: '@viploc2026',
+
+  endereco: '[Endereço da loja]',
   cidade: 'Fortaleza, CE',
-  horario: ['Segunda a sexta: [08h às 18h]', 'Sábado: [08h às 13h]', 'Domingo: [fechado]'],
+  // Link do Google Maps da loja (opcional). Sem ele, a busca usa o endereço acima.
+  mapaLink: '',
+  horarios: ['[Segunda a sexta: horário]', '[Sábado: horário]'],
 
-  // ---------- Preços ----------
-  precoAPartirDe: 'R$ [VALOR]', // selo do hero: "A partir de R$ [VALOR]/semana"
-  caucao: 'R$ [VALOR]',
-  idadeMinima: '[XX]',
+  intro: { frase: 'Sua liberdade começa aqui.' },
+  hero: {
+    titulo: 'Sua próxima moto está aqui.',
+    subtitulo: 'Alugue sua moto por semana, tenha mais liberdade para trabalhar e conte com a praticidade que você precisa.',
+    imagem: 'img/fachada-loja.webp',
+  },
+  sobre: {
+    texto:
+      'A VIPLOC Motos nasceu para oferecer mais praticidade, mobilidade e oportunidades para quem precisa de uma motocicleta. Nosso objetivo é facilitar o acesso à locação, proporcionando uma experiência simples, rápida e transparente.',
+    diferenciais: [
+      { titulo: 'Locação semanal', texto: 'Planos por semana, pensados pra quem precisa da moto pra trabalhar.' },
+      { titulo: 'Atendimento direto', texto: 'Fale com a equipe pelo WhatsApp do começo ao fim.' },
+      { titulo: 'Loja física', texto: 'Estrutura própria em Fortaleza pra atender e entregar a moto.' },
+    ],
+  },
+  // Fotos da estrutura. Sem `foto`, aparece o espaço reservado.
+  estrutura: [
+    { titulo: 'Fachada', foto: 'img/fachada-loja.webp', alt: 'Fachada da loja VIPLOC Motos à noite, com a logomarca iluminada' },
+    { titulo: 'Espaço de atendimento', foto: 'img/assinatura-contrato.webp', alt: 'Balcão de atendimento da VIPLOC com clientes assinando documentos' },
+    { titulo: 'Entrega da moto', foto: 'img/entrega-chaves.webp', alt: 'Atendente da VIPLOC entregando a chave da moto a uma cliente' },
+    { titulo: 'Área de retirada', alt: 'Área de retirada das motocicletas' },
+  ] as { titulo: string; foto?: string; alt: string }[],
+
+  aviso: 'Enviar a solicitação não confirma reserva nem locação. A equipe VIPLOC vai validar documentação, disponibilidade e condições.',
 }
 
-// ---------- Planos ----------
-// `valor` aparece no card. `valorNumero` alimenta o simulador de ganhos:
-// coloque o preço em reais (ex.: 350). Deixe 0 enquanto não tiver o valor.
-export type Plano = {
-  id: 'semanal' | 'quinzenal' | 'mensal'
-  nome: string
-  descricao: string
-  valor: string
-  periodo: string
-  dias: number // duração do plano, usada pra calcular o custo por semana
-  valorNumero: number
-  itens: string[]
-  destaque?: boolean
-}
+export const whatsappLink = (mensagem?: string) =>
+  `https://wa.me/${config.whatsapp}${mensagem ? `?text=${encodeURIComponent(mensagem)}` : ''}`
 
-export const planos: Plano[] = [
-  {
-    id: 'semanal',
-    nome: 'Semanal',
-    descricao: 'Pra quem quer começar já.',
-    valor: 'R$ [VALOR]',
-    periodo: '/semana',
-    dias: 7,
-    valorNumero: 0,
-    itens: ['Moto rastreada 24h', 'Manutenção preventiva', 'Suporte pelo WhatsApp'],
-  },
-  {
-    id: 'quinzenal',
-    nome: 'Quinzenal',
-    descricao: 'Meio-termo pra testar a rotina.',
-    valor: 'R$ [VALOR]',
-    periodo: '/15 dias',
-    dias: 15,
-    valorNumero: 0,
-    itens: ['Moto rastreada 24h', 'Manutenção preventiva', 'Suporte pelo WhatsApp'],
-  },
-  {
-    id: 'mensal',
-    nome: 'Mensal',
-    descricao: 'Pra quem roda todo dia.',
-    valor: 'R$ [VALOR]',
-    periodo: '/mês',
-    dias: 30,
-    valorNumero: 0,
-    itens: ['Tudo do plano semanal', 'Menor valor por semana', 'Prioridade no atendimento', '[Benefício extra]'],
-    destaque: true,
-  },
-]
-
-// ---------- Requisitos ----------
-export const requisitos = [
-  'CNH categoria A com EAR (exerce atividade remunerada)',
-  `Idade mínima de ${config.idadeMinima} anos`,
-  'Comprovante de residência atualizado',
-  `Caução de ${config.caucao}, devolvida no fim do contrato`,
-]
-
-// ---------- Alugar x Comprar ----------
-// Coluna "comprar" descreve custos gerais de ter moto própria (sem valores).
-// Coluna "vip" é o que a VIP Loc oferece: confirme cada item.
-export const comparativo = [
-  { item: 'Entrada', comprar: 'Precisa dar entrada', vip: `Sem entrada — só a caução de ${config.caucao}` },
-  { item: 'Parcela', comprar: 'Financiamento por meses ou anos', vip: `Só o plano, a partir de ${config.precoAPartirDe}/semana` },
-  { item: 'IPVA', comprar: 'Por sua conta, todo ano', vip: '[Incluso no plano]' },
-  { item: 'Seguro', comprar: 'Por sua conta', vip: '[Incluso no plano]' },
-  { item: 'Manutenção', comprar: 'Por sua conta, e a moto fica parada', vip: 'Preventiva por nossa conta' },
-  { item: 'Desvalorização', comprar: 'A moto perde valor todo ano', vip: 'Não é problema seu' },
-]
-
-// ---------- Depoimentos ----------
-// Para usar foto, coloque em public/img/depoimentos/ e preencha `foto`.
-export const depoimentos: { nome: string; info: string; texto: string; foto?: string }[] = [
-  { nome: '[Nome do cliente]', info: '[Entregador — app]', texto: '[Depoimento do cliente sobre a VIP Loc.]' },
-  { nome: '[Nome do cliente]', info: '[Motorista — app]', texto: '[Depoimento do cliente sobre a VIP Loc.]' },
-  { nome: '[Nome do cliente]', info: '[Entregador — app]', texto: '[Depoimento do cliente sobre a VIP Loc.]' },
-]
-
-// ---------- Galeria da loja ----------
-// Sem `foto`, aparece o espaço reservado. Fotos ficam em public/img/.
-export const galeria: { titulo: string; alt: string; foto?: string }[] = [
-  { titulo: 'Fachada', alt: 'Fachada da loja VIP Loc à noite, com iluminação dourada', foto: 'img/fachada-loja.webp' },
-  { titulo: 'Cliente chegando na loja', alt: 'Cliente chegando na loja VIP Loc' },
-  { titulo: 'Entrega da chave no balcão', alt: 'Atendente da VIP Loc entregando a chave da moto para a cliente', foto: 'img/entrega-chaves.webp' },
-  { titulo: 'Interior da loja', alt: 'Interior da loja VIP Loc: balcão de atendimento com clientes assinando o contrato', foto: 'img/assinatura-contrato.webp' },
-]
-
-// ---------- Links (gerados a partir dos dados acima) ----------
 const destino = encodeURIComponent(`${config.endereco}, ${config.cidade}`)
-
-export const whatsappLink = (mensagem: string = config.mensagemPadrao) =>
-  `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(mensagem)}`
-export const comoChegarLink = `https://www.google.com/maps/dir/?api=1&destination=${destino}`
-export const wazeLink = `https://waze.com/ul?q=${destino}&navigate=yes`
+export const comoChegarLink = config.mapaLink || `https://www.google.com/maps/dir/?api=1&destination=${destino}`
 export const mapaEmbedLink = `https://maps.google.com/maps?q=${destino}&z=16&output=embed`
+
+export const brl = (v: number | null | undefined) =>
+  v == null ? 'R$ [VALOR]' : v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })

@@ -1,149 +1,132 @@
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { ArrowRight } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { config } from '../config'
 
-const STORAGE_KEY = 'vl-intro-visto'
-const CROSS = 1.7 // segundos da moto atravessando a tela
+const CHAVE = 'viploc-intro'
+const DURACAO = 3400 // ms até sair sozinha
 
-function jaViu() {
+function jaViuNaSessao() {
   try {
-    return localStorage.getItem(STORAGE_KEY) === '1'
+    return sessionStorage.getItem(CHAVE) === '1'
   } catch {
     return false
   }
 }
 
-// Abertura: a moto dourada atravessa a tela e vai revelando a logo por onde passa.
-// Depois a linha dourada cresce embaixo e o slogan aparece. Só na primeira visita.
+// Abertura cinematográfica: logo surge, um feixe de luz percorre a logomarca,
+// a foto da loja entra com profundidade e aparece a frase. Uma vez por sessão.
+// O site já está carregado por baixo, então a abertura não atrasa nada.
 export function Intro() {
   const reduce = useReducedMotion()
-  const [show, setShow] = useState(() => !jaViu())
-  const [leaving, setLeaving] = useState(false)
+  const [aberta, setAberta] = useState(() => !jaViuNaSessao())
 
-  const stageRef = useRef<HTMLDivElement>(null)
-  const dims = useRef({ vw: 1280, mw: 200, left: 0, width: 600 })
-  const p = useMotionValue(0)
-
-  // Posição da moto (px, relativo à tela) e borda da revelação da logo (0..1).
-  const motoX = useTransform(p, (v) => -dims.current.mw + v * (dims.current.vw + dims.current.mw * 2))
-  const reveal = useTransform(motoX, (x) => {
-    const { left, width, mw } = dims.current
-    const edge = (x + mw * 0.55 - left) / width
-    return Math.min(1, Math.max(0, edge))
-  })
-  const clip = useTransform(reveal, (r) => `inset(-10% ${(1 - r) * 100}% -10% 0)`)
-  const glowOpacity = useTransform(reveal, [0, 1], [0, 1])
-
-  const finish = () => {
+  const fechar = useCallback((irParaMotos = false) => {
     try {
-      localStorage.setItem(STORAGE_KEY, '1')
+      sessionStorage.setItem(CHAVE, '1')
     } catch {
-      /* armazenamento indisponível: a abertura só volta a aparecer */
+      /* sem armazenamento: a abertura só reaparece numa nova visita */
     }
-    setShow(false)
-  }
-
-  useLayoutEffect(() => {
-    if (!show || reduce) return
-    const measure = () => {
-      const r = stageRef.current?.getBoundingClientRect()
-      const vw = window.innerWidth
-      const mw = Math.min(220, vw * 0.36)
-      dims.current = { vw, mw, left: r?.left ?? 0, width: r?.width ?? vw }
-    }
-    measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [show, reduce])
+    setAberta(false)
+    if (irParaMotos) document.getElementById('motos')?.scrollIntoView({ behavior: 'smooth' })
+  }, [])
 
   useEffect(() => {
-    if (!show || reduce) return
+    if (!aberta || reduce) return
     document.body.style.overflow = 'hidden'
-    const controls = animate(p, 1, { duration: CROSS, ease: [0.3, 0.1, 0.4, 1], delay: 0.2 })
-    const t1 = setTimeout(() => setLeaving(true), 3100)
-    const t2 = setTimeout(finish, 3700)
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && finish()
+    const t = setTimeout(() => fechar(), DURACAO)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && fechar()
     window.addEventListener('keydown', onKey)
     return () => {
-      controls.stop()
-      clearTimeout(t1)
-      clearTimeout(t2)
+      clearTimeout(t)
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-  }, [show, reduce, p])
+  }, [aberta, reduce, fechar])
 
-  if (!show || reduce) return null
+  if (reduce) return null
 
   return (
-    <motion.div
-      aria-hidden="true"
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-ink"
-      initial={{ clipPath: 'inset(0 0 0 0)' }}
-      animate={leaving ? { clipPath: 'inset(0 0 100% 0)' } : undefined}
-      transition={{ duration: 0.6, ease: [0.7, 0, 0.3, 1] }}
-    >
-      {/* brilho dourado que acende atrás da logo conforme ela aparece */}
-      <motion.div
-        style={{ opacity: glowOpacity }}
-        className="pointer-events-none absolute left-1/2 top-1/2 size-[110vmax] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgba(227,168,43,0.2),transparent_65%)]"
-      />
-
-      <div ref={stageRef} className="relative flex w-[min(720px,88vw)] flex-col items-center gap-5 sm:gap-7">
-        <motion.img
-          src="img/logo.webp"
-          alt=""
-          width={1356}
-          height={450}
-          style={{ clipPath: clip }}
-          className="w-full mix-blend-lighten"
-        />
+    <AnimatePresence>
+      {aberta && (
         <motion.div
-          className="h-[3px] w-full origin-left rounded-full bg-[linear-gradient(90deg,transparent,var(--color-gold)_15%,var(--color-gold-light)_50%,var(--color-gold)_85%,transparent)]"
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ delay: CROSS + 0.15, duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-        />
-        <motion.span
-          className="font-display text-[clamp(12px,2vw,16px)] font-extrabold uppercase tracking-[0.26em] text-text-2"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: CROSS + 0.55, duration: 0.6 }}
+          key="intro"
+          role="dialog"
+          aria-label="Abertura VIPLOC Motos"
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-ink"
+          exit={{ opacity: 0, scale: 1.04 }}
+          transition={{ duration: 0.6, ease: [0.7, 0, 0.3, 1] }}
         >
-          Liberdade sobre duas rodas
-        </motion.span>
-      </div>
+          {/* foto entrando com profundidade */}
+          <motion.div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{ transformOrigin: '50% 100%' }}
+            initial={{ opacity: 0, scale: 1.75, x: '6%', filter: 'blur(10px)' }}
+            animate={{ opacity: 0.38, scale: 1.45, x: '0%', filter: 'blur(1px)' }}
+            transition={{ duration: 2.2, delay: 0.3, ease: [0.16, 0.8, 0.3, 1] }}
+          >
+            <img src={config.hero.imagem} alt="" className="h-full w-full object-cover object-[50%_100%]" />
+          </motion.div>
+          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_45%,transparent,#050505_85%)]" />
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink to-transparent" />
 
-      {/* a moto que atravessa a tela */}
-      <motion.div
-        className="pointer-events-none absolute left-0 top-1/2"
-        style={{ x: motoX, width: 'min(220px, 36vw)', marginTop: 'calc(min(220px, 36vw) * -0.43 - 26px)' }}
-      >
-        <motion.div
-          className="relative"
-          animate={{ y: [0, -2, 0, -1.5, 0], rotate: [0, -1.5, 0, -1, 0] }}
-          transition={{ duration: 0.35, repeat: Infinity }}
-        >
-          {/* rastros de velocidade */}
-          <div className="absolute right-[72%] top-[16%] flex h-[66%] w-[150%] flex-col justify-between">
-            {[70, 100, 82, 58, 90].map((w, i) => (
-              <span
-                key={i}
-                className="ml-auto block h-[3px] rounded-full bg-[linear-gradient(90deg,transparent,var(--color-gold))]"
-                style={{ width: `${w}%` }}
+          <div className="relative flex w-[min(640px,86vw)] flex-col items-center gap-7 text-center">
+            <motion.div
+              className="relative w-full"
+              initial={{ opacity: 0, scale: 0.9, filter: 'blur(12px)' }}
+              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+              transition={{ duration: 0.9, delay: 0.15, ease: [0.2, 0.7, 0.2, 1] }}
+            >
+              <img src="img/logo-viploc.webp" alt="VIPLOC — Locação de Motos" width={1118} height={360} className="w-full drop-shadow-[0_0_40px_rgba(227,168,43,0.35)]" />
+              {/* feixe de luz recortado no formato da logo */}
+              <motion.span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 [mask-image:url(img/logo-viploc.webp)] [mask-size:100%_100%] [mask-repeat:no-repeat] bg-[linear-gradient(105deg,transparent_38%,rgba(255,255,255,0.95)_50%,transparent_62%)] bg-[length:260%_100%] bg-no-repeat"
+                initial={{ backgroundPosition: '160% 0' }}
+                animate={{ backgroundPosition: '-60% 0' }}
+                transition={{ duration: 0.9, delay: 0.95, ease: 'easeInOut' }}
               />
-            ))}
-          </div>
-          <img src="img/moto-emblema.webp" alt="" width={496} height={428} className="relative w-full drop-shadow-[0_0_24px_rgba(227,168,43,0.55)]" />
-        </motion.div>
-      </motion.div>
+            </motion.div>
 
-      <button
-        type="button"
-        onClick={finish}
-        className="absolute bottom-5 right-5 min-h-11 rounded-full border border-line-2 px-5 text-sm font-bold text-text-2 transition hover:border-gold hover:text-text"
-      >
-        Pular
-      </button>
-    </motion.div>
+            <motion.div
+              aria-hidden="true"
+              className="h-px w-2/3 origin-center bg-gradient-to-r from-transparent via-gold to-transparent"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 0.8, delay: 1.2, ease: [0.2, 0.7, 0.2, 1] }}
+            />
+
+            <motion.p
+              className="display text-[clamp(22px,4.2vw,38px)] text-text"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 1.45 }}
+            >
+              {config.intro.frase}
+            </motion.p>
+
+            <motion.button
+              type="button"
+              onClick={() => fechar(true)}
+              className="btn-gold"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 1.75 }}
+            >
+              Conheça nossas motos <ArrowRight size={18} />
+            </motion.button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => fechar()}
+            className="absolute right-[max(16px,env(safe-area-inset-right))] bottom-[max(16px,env(safe-area-inset-bottom))] min-h-11 rounded-full border border-line-2 bg-ink/50 px-5 text-sm font-bold text-text-2 backdrop-blur transition hover:border-gold hover:text-text"
+          >
+            Pular
+          </button>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }

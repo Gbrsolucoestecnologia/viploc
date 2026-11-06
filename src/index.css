@@ -1,42 +1,40 @@
 @import 'tailwindcss';
 
+/* Direção: showroom noturno — grafite profundo, luz dourada da fachada,
+   laranja só em detalhes de energia. Títulos em Archivo largo (wdth 115-125). */
 @theme {
-  --color-ink: #000000;
-  --color-night: #0d0d0d;
-  --color-coal: #141414;
-  --color-card: #1a1a1a;
-  --color-line: #262626;
-  --color-line-2: #3a3a3a;
+  --color-ink: #050505;
+  --color-night: #0b0b0c;
+  --color-graphite: #131315;
+  --color-panel: #18181b;
+  --color-panel-2: #1f1f23;
+  --color-line: #27272b;
+  --color-line-2: #3a3a40;
   --color-gold: #e3a82b;
-  --color-gold-light: #f2c14e;
-  --color-gold-dark: #c9922a;
-  --color-gold-line: #3a3220;
-  --color-cream: #f6f3ee;
-  --color-text: #f5f5f4;
-  --color-text-2: #d6d3d1;
-  --color-muted: #a8a29e;
-  --color-ink-muted: #57534e;
+  --color-gold-light: #f6cc5c;
+  --color-gold-dark: #b9801a;
+  --color-orange: #f07d1f;
+  --color-text: #f6f5f3;
+  --color-text-2: #d4d2cf;
+  --color-muted: #a3a09c;
+  --color-ok: #4ade80;
+  --color-warn: #fbbf24;
+  --color-bad: #f87171;
 
-  --font-display: 'Archivo', 'Arial Black', sans-serif;
+  --font-display: 'Archivo', 'Arial Black', system-ui, sans-serif;
   --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --animate-marquee: marquee 28s linear infinite;
-  --animate-wa-pulse: wa-pulse 2.4s ease-out infinite;
-
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
+  --animate-wa-pulse: wa-pulse 2.6s ease-out infinite;
   @keyframes wa-pulse {
-    from { transform: scale(1); opacity: 0.7; }
-    to { transform: scale(1.7); opacity: 0; }
+    from { transform: scale(1); opacity: 0.6; }
+    to { transform: scale(1.75); opacity: 0; }
   }
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 84px;
+    scroll-padding-top: 80px;
   }
   body {
     @apply bg-night font-sans text-text antialiased;
@@ -46,14 +44,31 @@
     background: var(--color-gold);
     color: #000;
   }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 3px;
+  }
 }
 
-/* Título de seção: Archivo pesado, caixa alta, levemente itálico */
-@utility title-display {
-  @apply font-display font-black uppercase italic leading-[1.02] tracking-[-0.01em];
+/* Título largo, pesado e levemente inclinado (como o lettering da logo) */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 118%;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.98;
+  text-wrap: balance;
 }
 @utility eyebrow {
-  @apply text-[13px] font-extrabold uppercase tracking-[0.14em] text-gold;
+  font-family: var(--font-display);
+  font-stretch: 110%;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--color-gold);
 }
 @utility gold-text {
   background: linear-gradient(180deg, var(--color-gold-light), var(--color-gold) 55%, var(--color-gold-dark));
@@ -62,35 +77,47 @@
   color: transparent;
 }
 @utility btn {
-  @apply inline-flex min-h-14 items-center justify-center gap-2.5 rounded-xl px-7 text-[17px] font-extrabold transition duration-200 hover:-translate-y-0.5;
+  @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-7 text-[15px] font-extrabold uppercase tracking-[0.06em] transition duration-200 select-none active:scale-[0.97];
+  font-family: var(--font-display);
+  font-stretch: 108%;
 }
 @utility btn-gold {
-  @apply btn bg-gold text-ink shadow-[0_10px_30px_-10px_rgba(227,168,43,0.65)] hover:bg-gold-light;
+  @apply btn bg-gold text-ink hover:bg-gold-light;
+  box-shadow: 0 12px 34px -12px rgba(227, 168, 43, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
-@utility btn-outline {
-  @apply btn border-[1.5px] border-line-2 font-bold text-text hover:border-gold;
+@utility btn-ghost {
+  @apply btn border border-line-2 bg-white/[0.03] text-text backdrop-blur hover:border-gold hover:bg-white/[0.06];
 }
-
-/* Reflexo de luz dourada que passa por cima do card no hover */
-@utility shine {
+@utility card {
+  @apply rounded-[26px] border border-line bg-panel;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+/* Faixa de luz dourada que passa no hover */
+@utility glint {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   &::after {
     content: '';
     position: absolute;
-    inset: -50% auto -50% -60%;
-    width: 45%;
-    z-index: 2;
+    inset: -40% auto -40% -50%;
+    width: 40%;
+    z-index: 3;
     pointer-events: none;
-    background: linear-gradient(100deg, transparent, rgba(242, 193, 78, 0.28), rgba(255, 255, 255, 0.22), transparent);
-    transform: skewX(-18deg) translateX(0);
+    background: linear-gradient(100deg, transparent, rgba(246, 204, 92, 0.22), transparent);
+    transform: skewX(-18deg);
     opacity: 0;
   }
   &:hover::after {
     opacity: 1;
-    transform: skewX(-18deg) translateX(420%);
-    transition: transform 0.9s ease, opacity 0.2s ease;
+    transform: skewX(-18deg) translateX(450%);
+    transition: transform 1s ease, opacity 0.2s ease;
+  }
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 

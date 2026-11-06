@@ -1,8 +1,8 @@
-# VIP Loc — Landing page
+# VIPLOC Motos — site
 
-Landing page da **VIP Loc — Locação de Motos** (Fortaleza, CE), para entregadores e motoristas de aplicativo.
+Site da **VIPLOC Motos**, locação semanal de motocicletas em Fortaleza, CE.
 
-React + Vite + TypeScript + Tailwind CSS v4 + Framer Motion + lucide-react.
+React + Vite + TypeScript + Tailwind CSS v4 + Framer Motion + lucide-react. Site estático: não tem banco de dados nem painel administrativo. Os dados ficam em arquivos simples, e as solicitações vão direto para o WhatsApp da VIPLOC.
 
 ## Rodar
 
@@ -13,37 +13,45 @@ npm run build    # gera o site em dist/
 npm run preview  # testa o build
 ```
 
-A pasta `dist/` pode ir para qualquer hospedagem estática (Vercel, Netlify, GitHub Pages, Hostinger…).
+A pasta `dist/` funciona em qualquer hospedagem estática (Vercel, Netlify, GitHub Pages, Hostinger…), inclusive em subpasta.
 
 ## Onde editar
 
 | O quê | Arquivo |
 | --- | --- |
-| WhatsApp, endereço, horário, Instagram, CNPJ, caução, idade mínima | `src/config.ts` → `config` |
-| Planos e preços (inclusive o número usado no simulador) | `src/config.ts` → `planos` |
-| Requisitos, Alugar x Comprar, depoimentos, fotos da galeria | `src/config.ts` |
-| Motos da frota (modelo, ano, consumo, disponível, foto) | `src/data/motos.ts` |
-| Perguntas frequentes | `src/data/faq.ts` |
-| Imagens | `public/img/` (use .webp) |
-| SEO, Open Graph, favicon | `index.html` |
+| WhatsApp, Instagram, endereço, horários, textos do banner, "Sobre" e fotos da estrutura | `src/config.ts` |
+| Frota: modelos, marca, cilindrada, descrição, características, fotos, valor semanal e quantidades | `src/data/motos.ts` |
+| Planos: nome, categoria, valor, duração, condições, benefícios e motos em que valem | `src/data/planos.ts` |
+| Termos de locação (com versão), termos de uso e política de privacidade | `src/data/termos.ts` |
+| Imagens | `public/img/` (use `.webp`) |
+| SEO, Open Graph, favicon e dados estruturados | `index.html` |
 
-Tudo que está entre colchetes `[...]` é texto provisório: troque pelos dados reais. Nada de preço, número ou depoimento foi inventado.
+Tudo entre `[colchetes]` ainda precisa ser fornecido pela VIPLOC. **As motos e os planos atuais são exemplos**: troque pelos oficiais e, em `src/config.ts`, mude `modoDemonstracao` para `false` para tirar a faixa "Conteúdo demonstrativo".
 
-**WhatsApp:** em `config.whatsapp`, só dígitos com 55 + DDD (ex.: `5585999998888`). Enquanto estiver `55[NUMERO]`, os botões e o formulário não chegam à loja.
+### Disponibilidade
 
-**Simulador:** preencha `valorNumero` de cada plano em reais (ex.: `350`). Com `0`, o simulador mostra `R$ [VALOR]` no custo e na sobra.
+Os indicadores ("Disponíveis agora", "Motos na frota", "Alugadas" e a barra por modelo) são calculados a partir de `unidades` em cada moto de `src/data/motos.ts`. Moto com `disponiveis: 0` aparece como **Indisponível**, e o botão de alugar fica desativado. Sem painel, esses números precisam ser atualizados no arquivo sempre que mudar o estoque.
 
-**Endereço:** `config.endereco` alimenta o mapa, o botão "Como chegar até a loja" (Google Maps) e o Waze.
+### Fotos das motos
 
-**Fotos:** frota em `public/img/frota/` (campo `foto` em `motos.ts`); galeria e depoimentos pelo campo `foto` em `config.ts`. Sem foto, aparece o espaço reservado.
+Salve em `public/img/frota/` e liste em `fotos` (a primeira é a principal). Use só fotos reais da moto da frota. Sem foto, o card mostra o espaço "Foto da moto".
 
-**Domínio:** quando o site tiver endereço, descomente o `canonical`/`og:url` no `index.html` e use a URL completa em `og:image`.
+### Termos
+
+Ao mudar o texto de `termos` em `src/data/termos.ts`, aumente `versao` e atualize `data`. A versão aceita vai na mensagem da solicitação.
+
+## Como funciona a solicitação
+
+1. **Seus dados**: nome completo, CPF (máscara e verificação dos dígitos), e-mail e WhatsApp (com DDD).
+2. **Moto**: só aparecem motos com unidade disponível.
+3. **Plano**: só planos que valem para a moto escolhida, com resumo.
+4. **Termos**: texto completo e aceite obrigatório.
+5. **Revisão**: resumo com CPF parcial (`***.456.789-**`) e botões para corrigir.
+
+Ao enviar, o site gera um número de solicitação (`VIP-AAMMDD-XXXXX`) e abre o WhatsApp **(85) 99116-7115** com a mensagem pronta. O CPF completo não vai na mensagem. Nada é guardado no site: a solicitação só chega à VIPLOC quando o cliente toca em enviar no WhatsApp.
 
 ## Seções
 
-Abertura → Header → Hero → Vantagens → Nossa frota → A loja (galeria com lightbox) → Alugar x Comprar → Simulador de ganhos → Planos (o botão já seleciona o plano no formulário) → Como funciona → Requisitos → Depoimentos → Orçamento (com validação, envia pelo WhatsApp) → Localização (mapa, Google Maps e Waze) → Dúvidas → CTA final → Rodapé. Faixas douradas de slogans entre seções e WhatsApp flutuante.
+Abertura (uma vez por sessão, com "Pular" e "Conheça nossas motos") → Cabeçalho transparente que escurece ao rolar → Banner → Nossa frota (carrossel com arraste, setas, indicadores e detalhes) → Disponibilidade da frota → Planos semanais → Como funciona → Sobre a VIPLOC → Fachada e estrutura (galeria, endereço, horários, "Como chegar" e mapa) → Contato (formulário que abre o WhatsApp) → Rodapé com termos de uso e política de privacidade. Botão flutuante do WhatsApp em todas as telas.
 
-## Animações
-
-- Abertura só na primeira visita (fica salva no navegador), com botão **Pular** e tecla Esc.
-- Com "reduzir movimento" ativado no sistema, a abertura não aparece e as animações são desligadas.
+Com "reduzir movimento" ativado no aparelho, a abertura não aparece e as animações são desligadas.

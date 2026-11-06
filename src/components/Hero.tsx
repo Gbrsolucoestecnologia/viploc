@@ -1,130 +1,98 @@
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { Check, MapPin, Navigation, Send } from 'lucide-react'
+import { ArrowDown, ArrowRight } from 'lucide-react'
 import { useRef } from 'react'
-import { comoChegarLink, config } from '../config'
-
-const tituloBranco = ['Sua', 'moto', 'pronta', 'pra']
-const tituloDourado = ['rodar', 'e', 'faturar']
+import { config } from '../config'
+import { motos } from '../data/motos'
 
 const palavra = {
-  hidden: { opacity: 0, y: '0.6em', rotateX: -40 },
-  show: { opacity: 1, y: 0, rotateX: 0, transition: { duration: 0.6, ease: [0.2, 0.7, 0.2, 1] as const } },
+  hidden: { opacity: 0, y: '0.5em', filter: 'blur(6px)' },
+  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.65, ease: [0.2, 0.7, 0.2, 1] as const } },
 }
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const imgY = useTransform(scrollYProgress, [0, 1], ['0%', '14%'])
-  const imgScale = useTransform(scrollYProgress, [0, 1], [1.06, 1.16])
+  const imgY = useTransform(scrollYProgress, [0, 1], ['0%', '18%'])
+  const textoY = useTransform(scrollYProgress, [0, 1], ['0%', '30%'])
+  const textoOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0])
+
+  const disponiveis = motos.reduce((s, m) => s + m.unidades.disponiveis, 0)
+  // A última palavra do título ganha o dourado.
+  const palavras = config.hero.titulo.split(' ')
 
   return (
-    <section
-      id="topo"
-      ref={ref}
-      className="relative overflow-hidden bg-[radial-gradient(60%_50%_at_80%_30%,rgba(227,168,43,0.12),transparent)]"
-    >
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pt-10 pb-20 sm:px-6 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pb-28">
+    <section id="inicio" ref={ref} aria-labelledby="hero-titulo" className="relative flex min-h-[min(100svh,900px)] items-end overflow-hidden bg-ink">
+      <motion.div aria-hidden="true" style={{ y: imgY }} className="absolute inset-0">
+        <motion.img
+          src={config.hero.imagem}
+          alt=""
+          className="h-full w-full object-cover object-[60%_55%]"
+          initial={{ scale: 1.15 }}
+          animate={{ scale: 1.04 }}
+          transition={{ duration: 2.4, ease: [0.2, 0.7, 0.2, 1] }}
+        />
+      </motion.div>
+      {/* iluminação cinematográfica */}
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-ink via-ink/75 to-ink/10" />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night via-transparent to-ink/60" />
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-ink via-ink/70 to-transparent" />
+      <motion.div
+        aria-hidden="true"
+        className="absolute -right-40 top-1/4 size-[620px] rounded-full bg-gold/20 blur-[120px]"
+        animate={{ opacity: [0.5, 0.9, 0.5] }}
+        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+      />
+
+      <motion.div
+        style={{ y: textoY, opacity: textoOpacity }}
+        className="relative mx-auto w-full max-w-7xl px-4 pt-32 pb-16 sm:px-6 sm:pb-24"
+      >
         <motion.div
-          className="flex flex-col gap-7"
           initial="hidden"
           animate="show"
-          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 0.15 } } }}
+          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.25 } } }}
+          className="flex max-w-4xl flex-col gap-7"
         >
-          <motion.span
-            variants={palavra}
-            className="inline-flex items-center gap-2 self-start rounded-full border border-line-2 px-3.5 py-2 text-[12px] font-bold uppercase tracking-[0.1em] text-gold sm:text-[13px]"
-          >
-            <span className="relative flex size-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-gold/70" />
-              <span className="relative size-2 rounded-full bg-gold" />
+          <motion.span variants={palavra} className="inline-flex items-center gap-2.5 self-start rounded-full border border-white/15 bg-ink/50 px-4 py-2 text-[13px] font-bold backdrop-blur">
+            <span className="relative flex size-2.5">
+              <span className="absolute inset-0 animate-ping rounded-full bg-ok/70" />
+              <span className="relative size-2.5 rounded-full bg-ok" />
             </span>
-            Locação de motos para aplicativos
+            {disponiveis > 0 ? `${disponiveis} ${disponiveis === 1 ? 'moto disponível' : 'motos disponíveis'} agora` : 'Consulte a disponibilidade'}
           </motion.span>
 
-          <h1 className="title-display text-[clamp(44px,7vw,84px)] leading-[0.95] [perspective:600px]">
-            {tituloBranco.map((w) => (
-              <motion.span key={w} variants={palavra} className="mr-[0.22em] inline-block">
-                {w}
-              </motion.span>
-            ))}
-            <br className="hidden sm:block" />
-            {tituloDourado.map((w) => (
-              <motion.span key={w} variants={palavra} className="gold-text mr-[0.22em] inline-block pr-[0.06em]">
-                {w}
+          <h1 id="hero-titulo" className="display text-[clamp(42px,7vw,96px)] leading-[0.94]">
+            {palavras.map((p, i) => (
+              <motion.span key={i} variants={palavra} className={`mr-[0.2em] inline-block ${i === palavras.length - 1 ? 'gold-text pr-[0.08em]' : ''}`}>
+                {p}
               </motion.span>
             ))}
           </h1>
 
-          <motion.p variants={palavra} className="max-w-xl text-lg leading-relaxed text-muted sm:text-[19px]">
-            Alugue sua moto por semana ou por mês e comece a trabalhar nos apps de entrega e corrida. Manutenção em dia,
-            moto rastreada e suporte de verdade — você só se preocupa em rodar.
+          <motion.p variants={palavra} className="max-w-xl text-lg leading-relaxed text-text-2 sm:text-xl">
+            {config.hero.subtitulo}
           </motion.p>
 
-          <motion.div variants={palavra} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a href="#orcamento" className="btn-gold">
-              <Send size={19} /> Solicite seu orçamento
+          <motion.div variants={palavra} className="flex flex-col gap-3 sm:flex-row">
+            <a href="#motos" className="btn-gold">
+              Ver motos disponíveis <ArrowRight size={18} />
             </a>
-            <a href={comoChegarLink} target="_blank" rel="noopener" className="btn-outline">
-              <Navigation size={19} /> Como chegar
+            <a href="#planos" className="btn-ghost">
+              Conhecer os planos
             </a>
-          </motion.div>
-
-          <motion.div variants={palavra} className="flex flex-wrap gap-x-6 gap-y-3 text-[15px] font-semibold text-text-2">
-            {['Sem consulta burocrática', 'Retirada rápida', 'Planos flexíveis'].map((t) => (
-              <span key={t} className="inline-flex items-center gap-2">
-                <Check size={18} className="text-gold" strokeWidth={2.6} /> {t}
-              </span>
-            ))}
           </motion.div>
         </motion.div>
+      </motion.div>
 
-        <motion.div
-          className="relative"
-          initial={{ opacity: 0, scale: 0.94, y: 30 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.3, ease: [0.2, 0.7, 0.2, 1] }}
-        >
-          <div className="relative aspect-[4/3.6] overflow-hidden rounded-[28px] border border-gold-line bg-coal shadow-[0_40px_80px_-30px_rgba(227,168,43,0.35)]">
-            <motion.img
-              src="img/fachada-loja.webp"
-              alt="Fachada da loja VIP Loc à noite, com motos expostas e iluminação dourada"
-              width={1600}
-              height={901}
-              style={{ y: imgY, scale: imgScale }}
-              className="h-full w-full object-cover object-[50%_45%]"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent" />
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0, y: [0, -8, 0] }}
-            transition={{ opacity: { delay: 0.9 }, x: { delay: 0.9 }, y: { duration: 5, repeat: Infinity, ease: 'easeInOut' } }}
-            className="absolute top-4 left-2 flex items-center gap-3 rounded-2xl bg-text px-4 py-3 text-ink shadow-[0_18px_40px_rgba(0,0,0,0.45)] sm:top-8 sm:-left-4"
-          >
-            <span className="flex size-10 items-center justify-center rounded-xl bg-gold">
-              <MapPin size={22} />
-            </span>
-            <span className="flex flex-col leading-tight">
-              <strong className="text-[15px]">Moto rastreada</strong>
-              <span className="text-[13px] text-ink-muted">GPS 24h na frota toda</span>
-            </span>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0, y: [0, -8, 0] }}
-            transition={{ opacity: { delay: 1.05 }, x: { delay: 1.05 }, y: { duration: 5, delay: 2.5, repeat: Infinity, ease: 'easeInOut' } }}
-            className="absolute right-2 bottom-4 flex flex-col gap-0.5 rounded-2xl bg-gold px-5 py-4 text-ink shadow-[0_18px_40px_rgba(0,0,0,0.45)] sm:-right-4 sm:bottom-9"
-          >
-            <span className="text-[12px] font-bold uppercase tracking-[0.08em]">A partir de</span>
-            <span className="font-display text-[26px] leading-tight font-black italic sm:text-[30px]">
-              {config.precoAPartirDe}
-              <span className="text-[15px] font-bold not-italic">/semana</span>
-            </span>
-          </motion.div>
-        </motion.div>
-      </div>
+      <motion.a
+        href="#motos"
+        aria-label="Rolar até as motos"
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-muted transition hover:text-gold md:block"
+        animate={{ y: [0, 8, 0] }}
+        transition={{ duration: 2, repeat: Infinity }}
+      >
+        <ArrowDown size={22} />
+      </motion.a>
     </section>
   )
 }
