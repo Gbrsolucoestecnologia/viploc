@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { config } from '../config'
@@ -7,6 +7,8 @@ const CHAVE = 'viploc-intro'
 const DURACAO = 3400 // ms até sair sozinha
 
 function jaViuNaSessao() {
+  // Com ?intro no endereço, a abertura aparece sempre (útil pra revisar).
+  if (new URLSearchParams(window.location.search).has('intro')) return false
   try {
     return sessionStorage.getItem(CHAVE) === '1'
   } catch {
@@ -17,8 +19,9 @@ function jaViuNaSessao() {
 // Abertura cinematográfica: logo surge, um feixe de luz percorre a logomarca,
 // a foto da loja entra com profundidade e aparece a frase. Uma vez por sessão.
 // O site já está carregado por baixo, então a abertura não atrasa nada.
+// Se o aparelho pede menos movimento, a abertura continua aparecendo, mas só
+// com transições de opacidade (o MotionConfig do App desliga zoom e deslocamento).
 export function Intro() {
-  const reduce = useReducedMotion()
   const [aberta, setAberta] = useState(() => !jaViuNaSessao())
 
   const fechar = useCallback((irParaMotos = false) => {
@@ -32,7 +35,7 @@ export function Intro() {
   }, [])
 
   useEffect(() => {
-    if (!aberta || reduce) return
+    if (!aberta) return
     document.body.style.overflow = 'hidden'
     const t = setTimeout(() => fechar(), DURACAO)
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && fechar()
@@ -42,9 +45,7 @@ export function Intro() {
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-  }, [aberta, reduce, fechar])
-
-  if (reduce) return null
+  }, [aberta, fechar])
 
   return (
     <AnimatePresence>

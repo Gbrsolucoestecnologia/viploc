@@ -47,7 +47,7 @@ export function Header() {
             <a
               key={l.href}
               href={l.href}
-              className="rounded-full px-4 py-2 text-[14px] font-semibold text-text-2 transition hover:bg-white/[0.07] hover:text-text"
+              className="rounded-full px-4 py-2 text-[14px] font-bold text-gold transition hover:bg-gold/10 hover:text-gold-light"
             >
               {l.label}
             </a>
@@ -55,7 +55,7 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => alugar()} className="btn-gold hidden min-h-11 px-5 text-[13px] sm:inline-flex">
+          <button type="button" onClick={() => alugar()} className="btn hidden min-h-11 border-2 border-gold px-5 text-[13px] text-gold hover:bg-gold/12 hover:text-gold-light sm:inline-flex">
             Alugar agora
           </button>
           <button
@@ -64,7 +64,7 @@ export function Header() {
             aria-expanded={aberto}
             aria-controls="menu-mobile"
             aria-label={aberto ? 'Fechar menu' : 'Abrir menu'}
-            className="flex size-11 items-center justify-center rounded-full border border-line-2 bg-ink/40 text-text backdrop-blur lg:hidden"
+            className="flex size-11 items-center justify-center rounded-full border border-gold/50 bg-ink/40 text-gold backdrop-blur lg:hidden"
           >
             {aberto ? <X size={21} /> : <Menu size={21} />}
           </button>
@@ -89,7 +89,7 @@ export function Header() {
             >
               {links.map((l) => (
                 <motion.li key={l.href} variants={{ hidden: { opacity: 0, x: -14 }, show: { opacity: 1, x: 0 } }}>
-                  <a href={l.href} onClick={() => setAberto(false)} className="display flex min-h-14 items-center border-b border-line text-[22px]">
+                  <a href={l.href} onClick={() => setAberto(false)} className="display flex min-h-14 items-center border-b border-line text-[22px] text-gold">
                     {l.label}
                   </a>
                 </motion.li>
@@ -101,7 +101,7 @@ export function Header() {
                     setAberto(false)
                     alugar()
                   }}
-                  className="btn-gold w-full"
+                  className="btn w-full border-2 border-gold text-gold hover:bg-gold/12"
                 >
                   Alugar agora
                 </button>

@@ -6,14 +6,16 @@ import { disponivel, motos, nomeMoto } from '../data/motos'
 import { planos, planosDaMoto } from '../data/planos'
 import { termos } from '../data/termos'
 import { cpfParcial, cpfValido, emailValido, gerarProtocolo, mascaraCpf, mascaraTelefone, telefoneValido } from '../lib/validacao'
+import { diasEntre, formatarData, type DataISO } from '../lib/datas'
+import { MiniCalendario } from './MiniCalendario'
 import { Modal } from './Modal'
 import { MotoFoto } from './MotoFoto'
 import { WhatsAppIcon } from './WhatsAppIcon'
 
-const ETAPAS = ['Seus dados', 'Moto', 'Plano', 'Termos', 'Revisão']
+const ETAPAS = ['Seus dados', 'Moto', 'Plano', 'Datas', 'Termos', 'Revisão']
 
 type Dados = { nome: string; cpf: string; email: string; telefone: string }
-type Erros = Partial<Record<keyof Dados | 'moto' | 'plano' | 'aceite', string>>
+type Erros = Partial<Record<keyof Dados | 'moto' | 'plano' | 'datas' | 'aceite', string>>
 
 type Props = { open: boolean; onClose: () => void; inicial: { motoId?: string; planoId?: string } }
 
@@ -29,6 +31,8 @@ export function Solicitacao({ open, onClose, inicial }: Props) {
   // A moto/plano escolhidos no site já chegam selecionados (o componente é recriado a cada abertura).
   const [motoId, setMotoId] = useState<string>(() => motos.find((x) => x.id === inicial.motoId && disponivel(x))?.id ?? '')
   const [planoId, setPlanoId] = useState<string>(inicial.planoId ?? '')
+  const [retirada, setRetirada] = useState<DataISO | null>(null)
+  const [devolucao, setDevolucao] = useState<DataISO | null>(null)
   const [aceite, setAceite] = useState(false)
   const [erros, setErros] = useState<Erros>({})
   const [enviado, setEnviado] = useState<{ protocolo: string; link: string } | null>(null)
@@ -48,7 +52,11 @@ export function Solicitacao({ open, onClose, inicial }: Props) {
     }
     if (e === 1 && !(moto && disponivel(moto))) r.moto = 'Escolha uma moto disponível.'
     if (e === 2 && !plano) r.plano = 'Escolha um plano.'
-    if (e === 3 && !aceite) r.aceite = 'Marque que leu e aceita os termos pra continuar.'
+    if (e === 3) {
+      if (!retirada) r.datas = 'Toque no dia da retirada da moto.'
+      else if (!devolucao) r.datas = 'Agora toque no dia da devolução.'
+    }
+    if (e === 4 && !aceite) r.aceite = 'Marque que leu e aceita os termos pra continuar.'
     return r
   }
 
@@ -70,7 +78,7 @@ export function Solicitacao({ open, onClose, inicial }: Props) {
 
   function enviar() {
     // Revalida tudo antes de abrir o WhatsApp.
-    for (let e = 0; e < 4; e++) {
+    for (let e = 0; e < 5; e++) {
       const r = validar(e)
       if (Object.keys(r).length) {
         setErros(r)
@@ -79,7 +87,7 @@ export function Solicitacao({ open, onClose, inicial }: Props) {
         return
       }
     }
-    if (!moto || !plano) return
+    if (!moto || !plano || !retirada || !devolucao) return
     const protocolo = gerarProtocolo()
     const msg = [
       'Olá! Tenho interesse em alugar uma motocicleta da VIPLOC Motos.',
@@ -94,6 +102,8 @@ export function Solicitacao({ open, onClose, inicial }: Props) {
       `Motocicleta: ${nomeMoto(moto)}`,
       `Plano escolhido: ${plano.nome}`,
       `Valor semanal: ${brl(plano.precoSemanal)}`,
+      `Retirada: ${formatarData(retirada)}`,
+      `Devolução: ${formatarData(devolucao)} (${diasEntre(retirada, devolucao)} dias)`,
       `Número da solicitação: ${protocolo}`,
       `Termos aceitos: versão ${termos.versao}`,
       '',
@@ -115,7 +125,7 @@ export function Solicitacao({ open, onClose, inicial }: Props) {
           <p className="eyebrow">Solicitar locação</p>
           <h2 className="display mt-2 text-[26px] sm:text-[30px]">{enviado ? 'Solicitação pronta' : ETAPAS[etapa]}</h2>
           {!enviado && (
-            <ol className="mt-5 grid grid-cols-5 gap-1.5" aria-label={`Etapa ${etapa + 1} de ${ETAPAS.length}`}>
+            <ol className="mt-5 grid grid-cols-6 gap-1.5" aria-label={`Etapa ${etapa + 1} de ${ETAPAS.length}`}>
               {ETAPAS.map((n, i) => (
                 <li key={n} className="flex flex-col gap-2">
                   <span className={`h-1.5 rounded-full transition-colors duration-500 ${i <= etapa ? 'bg-gold' : 'bg-line-2'}`} />
@@ -269,6 +279,32 @@ export function Solicitacao({ open, onClose, inicial }: Props) {
                   )}
                 </fieldset>
               ) : etapa === 3 ? (
+                <div className="grid gap-6 sm:grid-cols-[auto_1fr] sm:items-start">
+                  <MiniCalendario
+                    inicio={retirada}
+                    fim={devolucao}
+                    invalido={!!erros.datas}
+                    onChange={(i, f) => {
+                      setRetirada(i)
+                      setDevolucao(f)
+                      if (i && f) setErros((r) => ({ ...r, datas: undefined }))
+                    }}
+                  />
+                  <div className="flex flex-col gap-3">
+                    <DataEscolhida rotulo="Retirada" valor={retirada} ativo={!retirada || !!devolucao} />
+                    <DataEscolhida rotulo="Devolução" valor={devolucao} ativo={!!retirada && !devolucao} />
+                    {retirada && devolucao && (
+                      <p className="rounded-xl border border-gold/30 bg-gold/[0.07] px-4 py-3 text-[15px] font-semibold">
+                        {diasEntre(retirada, devolucao)} dias de locação
+                      </p>
+                    )}
+                    <p className="text-[13px] leading-relaxed text-muted">
+                      Toque no dia da retirada e depois no dia da devolução. As datas ainda serão confirmadas pela equipe VIPLOC.
+                    </p>
+                    <Erro id="datas" msg={erros.datas} />
+                  </div>
+                </div>
+              ) : etapa === 4 ? (
                 <div className="flex flex-col gap-4">
                   <div tabIndex={0} aria-label="Texto dos termos" className="max-h-64 overflow-y-auto rounded-2xl border border-line bg-night p-5 text-[15px] leading-relaxed text-text-2">
                     <p className="font-display font-extrabold text-text">
@@ -305,6 +341,11 @@ export function Solicitacao({ open, onClose, inicial }: Props) {
                     <Linha k="Plano" v={plano?.nome ?? ''} />
                     <Linha k="Valor semanal" v={brl(plano?.precoSemanal)} />
                     <Linha k="Termos" v={`Aceitos — versão ${termos.versao}`} />
+                  </Resumo>
+                  <Resumo titulo="Datas" onEditar={() => voltar(3)}>
+                    <Linha k="Retirada" v={retirada ? formatarData(retirada) : ''} />
+                    <Linha k="Devolução" v={devolucao ? formatarData(devolucao) : ''} />
+                    <Linha k="Período" v={retirada && devolucao ? `${diasEntre(retirada, devolucao)} dias` : ''} />
                   </Resumo>
                   <p className="flex gap-2 rounded-xl border border-gold/30 bg-gold/[0.06] p-4 text-[14px] leading-relaxed text-text-2">
                     <AlertCircle size={18} className="mt-0.5 shrink-0 text-gold" /> {config.aviso}
@@ -381,6 +422,15 @@ function Linha({ k, v }: { k: string; v: string }) {
     <div className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 text-[15px]">
       <dt className="text-muted">{k}</dt>
       <dd className="m-0 break-words font-semibold">{v}</dd>
+    </div>
+  )
+}
+
+function DataEscolhida({ rotulo, valor, ativo }: { rotulo: string; valor: DataISO | null; ativo: boolean }) {
+  return (
+    <div className={`rounded-xl border px-4 py-3 transition ${ativo ? 'border-gold/60' : 'border-line'} bg-panel`}>
+      <p className="text-[12px] font-bold uppercase tracking-wider text-muted">{rotulo}</p>
+      <p className={`mt-0.5 font-display text-lg font-extrabold ${valor ? 'text-text' : 'text-muted'}`}>{valor ? formatarData(valor) : 'Escolha no calendário'}</p>
     </div>
   )
 }

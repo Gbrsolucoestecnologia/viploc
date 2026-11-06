@@ -45,8 +45,9 @@ Ao mudar o texto de `termos` em `src/data/termos.ts`, aumente `versao` e atualiz
 1. **Seus dados**: nome completo, CPF (máscara e verificação dos dígitos), e-mail e WhatsApp (com DDD).
 2. **Moto**: só aparecem motos com unidade disponível.
 3. **Plano**: só planos que valem para a moto escolhida, com resumo.
-4. **Termos**: texto completo e aceite obrigatório.
-5. **Revisão**: resumo com CPF parcial (`***.456.789-**`) e botões para corrigir.
+4. **Datas**: mini calendário; o 1º toque marca a retirada e o 2º a devolução (dias passados ficam bloqueados).
+5. **Termos**: texto completo e aceite obrigatório.
+6. **Revisão**: resumo com CPF parcial (`***.456.789-**`), datas e botões para corrigir.
 
 Ao enviar, o site gera um número de solicitação (`VIP-AAMMDD-XXXXX`) e abre o WhatsApp **(85) 99116-7115** com a mensagem pronta. O CPF completo não vai na mensagem. Nada é guardado no site: a solicitação só chega à VIPLOC quando o cliente toca em enviar no WhatsApp.
 
@@ -54,4 +55,4 @@ Ao enviar, o site gera um número de solicitação (`VIP-AAMMDD-XXXXX`) e abre o
 
 Abertura (uma vez por sessão, com "Pular" e "Conheça nossas motos") → Cabeçalho transparente que escurece ao rolar → Banner → Nossa frota (carrossel com arraste, setas, indicadores e detalhes) → Disponibilidade da frota → Planos semanais → Como funciona → Sobre a VIPLOC → Fachada e estrutura (galeria, endereço, horários, "Como chegar" e mapa) → Contato (formulário que abre o WhatsApp) → Rodapé com termos de uso e política de privacidade. Botão flutuante do WhatsApp em todas as telas.
 
-Com "reduzir movimento" ativado no aparelho, a abertura não aparece e as animações são desligadas.
+A abertura aparece na primeira visita de cada sessão. Para vê-la de novo, abra o site com `?intro` no fim do endereço (ex.: `http://localhost:5173/?intro`). Com "reduzir movimento" ativado no aparelho, a abertura aparece só com transições suaves de opacidade, e as outras animações do site são desligadas.

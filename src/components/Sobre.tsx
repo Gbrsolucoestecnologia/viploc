@@ -3,7 +3,6 @@ import { config } from '../config'
 import { fadeUp, inView, stagger } from './motion'
 
 export function Sobre() {
-  const fotos = config.estrutura.filter((e) => e.foto).slice(1, 3)
   return (
     <section id="sobre" aria-labelledby="sobre-titulo" className="py-20 lg:py-28">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
@@ -27,16 +26,24 @@ export function Sobre() {
           </motion.ul>
         </motion.div>
 
-        <motion.div {...inView} variants={stagger(0.1, 0.15)} className="grid grid-cols-2 gap-4">
-          {fotos.map((f, k) => (
-            <motion.figure
-              key={f.titulo}
-              variants={fadeUp}
-              className={`m-0 overflow-hidden rounded-[26px] border border-line ${k === 1 ? 'mt-12' : ''}`}
-            >
-              <img src={f.foto} alt={f.alt} loading="lazy" decoding="async" className="aspect-[4/5] h-full w-full object-cover transition duration-700 hover:scale-105" />
-            </motion.figure>
-          ))}
+        {/* Emblema da logo em destaque, com a luz dourada da fachada */}
+        <motion.div
+          {...inView}
+          variants={fadeUp}
+          className="relative flex aspect-[5/4] items-center justify-center overflow-hidden rounded-[32px] border border-gold/25 bg-[radial-gradient(60%_55%_at_50%_45%,rgba(227,168,43,0.22),transparent_70%),linear-gradient(160deg,#18181b,#0b0b0c)]"
+        >
+          <div aria-hidden="true" className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0_46px,rgba(227,168,43,0.05)_46px_48px)]" />
+          <motion.img
+            src="img/emblema.webp"
+            alt="Emblema da VIPLOC: moto dourada dentro de um escudo"
+            width={415}
+            height={360}
+            loading="lazy"
+            className="relative w-[58%] drop-shadow-[0_20px_60px_rgba(227,168,43,0.45)]"
+            animate={{ y: [0, -10, 0] }}
+            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          <span className="eyebrow absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-text-2">Liberdade sobre duas rodas</span>
         </motion.div>
       </div>
     </section>

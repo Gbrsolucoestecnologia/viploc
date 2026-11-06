@@ -40,8 +40,8 @@ export const config = {
   // Fotos da estrutura. Sem `foto`, aparece o espaço reservado.
   estrutura: [
     { titulo: 'Fachada', foto: 'img/fachada-loja.webp', alt: 'Fachada da loja VIPLOC Motos à noite, com a logomarca iluminada' },
-    { titulo: 'Espaço de atendimento', foto: 'img/assinatura-contrato.webp', alt: 'Balcão de atendimento da VIPLOC com clientes assinando documentos' },
-    { titulo: 'Entrega da moto', foto: 'img/entrega-chaves.webp', alt: 'Atendente da VIPLOC entregando a chave da moto a uma cliente' },
+    { titulo: 'Interior da loja', alt: 'Interior da loja VIPLOC Motos' },
+    { titulo: 'Espaço de atendimento', alt: 'Espaço de atendimento da VIPLOC Motos' },
     { titulo: 'Área de retirada', alt: 'Área de retirada das motocicletas' },
   ] as { titulo: string; foto?: string; alt: string }[],
 
