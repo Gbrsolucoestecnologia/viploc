@@ -21,10 +21,12 @@ export const config = {
   whatsapp: '5585994286018', // número que recebe as confirmações (DDI+DDD+número)
 
   pix: {
-    chave: '[chave]', // CPF, telefone (+5585...), e-mail ou chave aleatória
-    recebedor: '[nome]', // até 25 letras
-    cidade: '[cidade]', // até 15 letras
+    chave: 'cdd2c8b5-b16b-4391-956b-1774a1b79204', // chave aleatória (lida do QR Code enviado)
+    recebedor: 'Elderlandia Maria de Sousa', // até 25 letras
+    cidade: 'Fortaleza', // até 15 letras
   },
+
+  artePix: 'pix-convite.webp', // arte do Pix (o QR com valor é desenhado por cima)
 
   confirmarAte: '[DD/MM]',
 

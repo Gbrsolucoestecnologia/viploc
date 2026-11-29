@@ -11,7 +11,7 @@ export function PixBox({ centavos }: { centavos: number }) {
 
   useEffect(() => {
     let ok = true
-    QRCode.toDataURL(codigo, { margin: 1, width: 440, color: { dark: '#4A2A6E', light: '#FFFFFF' } }).then((u) => ok && setQr(u))
+    QRCode.toDataURL(codigo, { margin: 0, width: 440, color: { dark: '#4A2A6E', light: '#FFFFFF' } }).then((u) => ok && setQr(u))
     return () => { ok = false }
   }, [codigo])
 
@@ -23,13 +23,17 @@ export function PixBox({ centavos }: { centavos: number }) {
   }
 
   return (
-    <div className="rounded-3xl border-2 border-dashed border-lilas bg-white/80 p-4 text-center">
-      {!configurado && <p className="mb-2 rounded-xl bg-amber-100 p-2 text-xs font-semibold text-amber-800">⚠️ Chave Pix ainda não configurada em src/config.ts</p>}
-      <div className="mx-auto w-52 rounded-2xl border-4 border-rosa-claro bg-white p-2">
-        {qr ? <img src={qr} alt="QR Code Pix" className="w-full" /> : <div className="aspect-square" />}
+    <div className="space-y-3">
+      {!configurado && <p className="rounded-xl bg-amber-100 p-2 text-xs font-semibold text-amber-800">⚠️ Chave Pix ainda não configurada em src/config.ts</p>}
+      {/* Arte do convite Pix; o QR Code dinâmico (com o valor) fica por cima do QR original */}
+      <div className="relative overflow-hidden rounded-3xl shadow-lg shadow-lilas/40">
+        <img src={config.artePix} alt="Presenteie com Pix" className="block w-full" loading="lazy" />
+        <div className="absolute grid place-items-center rounded-[8%] bg-white" style={{ left: '41.6%', top: '30.9%', width: '38.8%', height: '33.4%' }}>
+          {qr && <img src={qr} alt="QR Code Pix" className="h-[94%] w-auto" />}
+        </div>
       </div>
-      <p className="mt-2 text-sm text-uva/75">Recebedor: <strong>{config.pix.recebedor}</strong></p>
-      <button type="button" onClick={copiar} className="botao mt-3 w-full">{copiado ? 'Copiado! ✅' : '📋 Copiar Pix Copia e Cola'}</button>
+      <p className="text-center text-sm text-uva/75">Recebedor: <strong>{config.pix.recebedor}</strong>{centavos > 0 && <> · valor já incluído no QR</>}</p>
+      <button type="button" onClick={copiar} className="botao w-full">{copiado ? 'Copiado! ✅' : '📋 Copiar Pix Copia e Cola'}</button>
     </div>
   )
 }
