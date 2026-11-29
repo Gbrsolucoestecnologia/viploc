@@ -60,6 +60,15 @@ export function Rsvp() {
   }
 
   const mensagem = montarMensagem(d)
+  const [copiada, setCopiada] = useState(false)
+  const copiarMensagem = async () => {
+    try { await navigator.clipboard.writeText(mensagem) } catch {
+      const t = document.createElement('textarea'); t.value = mensagem; t.style.position = 'fixed'; t.style.opacity = '0'
+      document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove()
+    }
+    setCopiada(true); setTimeout(() => setCopiada(false), 3000)
+  }
+  const numeroVisivel = `(${config.whatsapp.slice(2, 4)}) ${config.whatsapp.slice(4, 9)}-${config.whatsapp.slice(9)}`
 
   return (
     <Secao id="confirmar" titulo="Confirme sua presença">
@@ -159,7 +168,12 @@ export function Rsvp() {
                 {mensagem.split(/(\*[^*\n]+\*)/g).map((t, i) => t.startsWith('*') && t.endsWith('*') ? <strong key={i}>{t.slice(1, -1)}</strong> : t)}
               </div>
               <div className="mt-4 grid gap-2">
-                <a href={linkWhats(mensagem)} target="_blank" rel="noreferrer" className="botao py-4 text-lg" style={{ background: "#25D366" }}>Enviar no WhatsApp 💬</a>
+                <a href={linkWhats(mensagem)} target="_blank" rel="noopener" className="botao py-4 text-lg" style={{ background: "#25D366" }}>Enviar no WhatsApp 💬</a>
+                <div className="rounded-2xl bg-rosa-claro/60 p-3 text-center text-sm">
+                  <p className="font-semibold">O WhatsApp não abriu?</p>
+                  <p className="mt-1 text-uva/80">Copie a mensagem e envie para <strong className="select-all whitespace-nowrap">{numeroVisivel}</strong></p>
+                  <button type="button" onClick={copiarMensagem} className="botao-claro mt-2 w-full">{copiada ? 'Mensagem copiada! ✅' : '📋 Copiar mensagem'}</button>
+                </div>
                 <button type="button" onClick={() => setPrevia(false)} className="botao-claro">✏️ Editar</button>
               </div>
             </motion.div>
