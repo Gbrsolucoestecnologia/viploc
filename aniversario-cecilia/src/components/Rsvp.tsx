@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState, type ReactNode } from 'react'
-import { config, linkWhats, linkWhatsAlt } from '../config'
+import { config, linkWhats, linkWhatsAlt, alvoLink } from '../config'
 import { montarMensagem, PRESENTES, reais, validar, type Rsvp as Dados } from '../lib/mensagens'
 import { confete } from '../lib/particulas'
 import { Borboleta } from './Borboleta'
@@ -168,10 +168,10 @@ export function Rsvp() {
                 {mensagem.split(/(\*[^*\n]+\*)/g).map((t, i) => t.startsWith('*') && t.endsWith('*') ? <strong key={i}>{t.slice(1, -1)}</strong> : t)}
               </div>
               <div className="mt-4 grid gap-2">
-                <a href={linkWhats(mensagem)} target="_blank" rel="noreferrer" className="botao py-4 text-lg" style={{ background: "#25D366" }}>Enviar no WhatsApp 💬</a>
+                <a href={linkWhats(mensagem)} target={alvoLink} rel="noreferrer" className="botao py-4 text-lg" style={{ background: "#25D366" }}>Enviar no WhatsApp 💬</a>
                 <div className="rounded-2xl bg-rosa-claro/60 p-3 text-center text-sm">
                   <p className="font-semibold">O WhatsApp não abriu?</p>
-                  <a href={linkWhatsAlt(mensagem)} target="_blank" rel="noreferrer" className="botao-claro mt-2 w-full">💬 Tentar de outro jeito</a>
+                  <a href={linkWhatsAlt(mensagem)} target={alvoLink} rel="noreferrer" className="botao-claro mt-2 w-full">💬 Tentar de outro jeito</a>
                   <p className="mt-2 text-uva/80">Ou copie e envie você mesmo:</p>
                   <p className="mt-1 text-uva/80">Envie para <strong className="select-all whitespace-nowrap">{numeroVisivel}</strong></p>
                   <button type="button" onClick={copiarMensagem} className="botao-claro mt-2 w-full">{copiada ? 'Mensagem copiada! ✅' : '📋 Copiar mensagem'}</button>

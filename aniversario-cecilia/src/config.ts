@@ -67,3 +67,6 @@ export const linkWhats = (texto: string) =>
   `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(texto.normalize('NFC'))}`
 export const linkWhatsAlt = (texto: string) =>
   `https://api.whatsapp.com/send?phone=${config.whatsapp}&text=${encodeURIComponent(texto.normalize('NFC'))}`
+
+// Dentro de um iframe (claude.ai) precisa de nova aba; no arquivo/site próprio, mesma janela funciona em mais celulares
+export const alvoLink = typeof window !== 'undefined' && window.self !== window.top ? '_blank' : '_self'
