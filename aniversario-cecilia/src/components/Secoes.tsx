@@ -30,7 +30,7 @@ export function Cabecalho() {
         <div className="absolute -right-8 top-10"><Borboleta tamanho={44} /></div>
         <div className="absolute -left-9 bottom-14"><Borboleta tamanho={34} velocidade={0.34} /></div>
       </div>
-      <h1 className="texto-degrade mt-6 font-script text-8xl leading-none">{config.crianca}</h1>
+      <h1 className="texto-degrade mt-2 px-4 pt-6 pb-2 font-script text-8xl leading-[1.15]">{config.crianca}</h1>
       <p className="text-sm font-semibold tracking-widest text-lilas-escuro/80 uppercase">{config.nomeCompleto}</p>
       <p className="mt-1 text-2xl font-bold tracking-wide text-rosa-forte">{config.idade}</p>
       <p className="mt-4 text-[17px] leading-relaxed text-uva/90">
