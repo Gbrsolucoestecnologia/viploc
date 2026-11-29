@@ -6,15 +6,15 @@
 
 export const config = {
   crianca: 'Cecília',
+  nomeCompleto: 'Cecília Sousa',
   idade: '1 aninho',
 
-  // EXEMPLO — troque pela data e horário reais (formato DD/MM/AAAA e HH:MM)
-  data: '20/12/2026',
-  horario: '16:00',
+  data: '09/01/2027', // DD/MM/AAAA
+  horario: '09:30', // a partir das
   duracaoHoras: 4, // usado no arquivo da agenda (.ics)
 
-  local: '[Nome do espaço]',
-  endereco: '[Endereço completo]',
+  local: 'Espaço do Edinho',
+  endereco: 'Espaço do Edinho, nº 56',
   googleMaps: '[link do Google Maps]',
   waze: '[link do Waze]',
 
@@ -31,8 +31,8 @@ export const config = {
   confirmarAte: '[DD/MM]',
 
   // Sugestões de tamanho exibidas no formulário
-  tamanhoRoupa: '1 / 2',
-  tamanhoFralda: 'G / XG',
+  tamanhoRoupa: 'a partir do nº 2',
+  tamanhoCalcado: 'a partir do nº 20',
 
   fotoCabecalho: 'cecilia.webp',
   galeriaLocal: [

@@ -1,6 +1,6 @@
 import { config } from '../config'
 
-export type Presente = 'roupinha' | 'brinquedo' | 'fraldas' | 'livrinho' | 'pix' | 'surpresa'
+export type Presente = 'roupinha' | 'calcados' | 'perfumaria' | 'higiene' | 'pix' | 'surpresa'
 
 export interface Rsvp {
   nome: string
@@ -9,7 +9,7 @@ export interface Rsvp {
   piscina: boolean
   presente: Presente | null
   tamanhoRoupa: string
-  tamanhoFralda: string
+  tamanhoCalcado: string
   outro: string
   recado: string
   valorCentavos: number
@@ -18,9 +18,9 @@ export interface Rsvp {
 
 export const PRESENTES: { id: Presente; icone: string; nome: string }[] = [
   { id: 'roupinha', icone: '👗', nome: 'Roupinha' },
-  { id: 'brinquedo', icone: '🧸', nome: 'Brinquedo' },
-  { id: 'fraldas', icone: '👶', nome: 'Fraldas' },
-  { id: 'livrinho', icone: '📚', nome: 'Livrinho' },
+  { id: 'calcados', icone: '👟', nome: 'Calçados' },
+  { id: 'perfumaria', icone: '🌸', nome: 'Perfumaria' },
+  { id: 'higiene', icone: '🧴', nome: 'Higiene infantil' },
   { id: 'pix', icone: '💸', nome: 'Pix' },
   { id: 'surpresa', icone: '🎁', nome: 'Surpresa / Outro' },
 ]
@@ -47,7 +47,7 @@ function descPresente(r: Rsvp) {
   const p = PRESENTES.find((x) => x.id === r.presente)
   if (!p) return 'ainda vou decidir'
   if (r.presente === 'roupinha' && r.tamanhoRoupa.trim()) return `${p.icone} ${p.nome} (tamanho ${r.tamanhoRoupa.trim()})`
-  if (r.presente === 'fraldas' && r.tamanhoFralda.trim()) return `${p.icone} ${p.nome} (tamanho ${r.tamanhoFralda.trim()})`
+  if (r.presente === 'calcados' && r.tamanhoCalcado.trim()) return `${p.icone} ${p.nome} (número ${r.tamanhoCalcado.trim()})`
   if (r.presente === 'surpresa' && r.outro.trim()) return `${p.icone} ${p.nome}: ${r.outro.trim()}`
   return `${p.icone} ${p.nome}`
 }

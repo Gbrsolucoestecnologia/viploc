@@ -31,6 +31,7 @@ export function Cabecalho() {
         <div className="absolute -left-9 bottom-14"><Borboleta tamanho={34} velocidade={0.34} /></div>
       </div>
       <h1 className="texto-degrade mt-6 font-script text-8xl leading-none">{config.crianca}</h1>
+      <p className="text-sm font-semibold tracking-widest text-lilas-escuro/80 uppercase">{config.nomeCompleto}</p>
       <p className="mt-1 text-2xl font-bold tracking-wide text-rosa-forte">{config.idade}</p>
       <p className="mt-4 text-[17px] leading-relaxed text-uva/90">
         Uma pequena borboleta está completando seu primeiro voo! Venha celebrar comigo no <strong>Jardim das Borboletas</strong> 🌸
@@ -79,8 +80,9 @@ export function Informacoes() {
   const semana = festa.toLocaleDateString('pt-BR', { weekday: 'long' })
   const cards = [
     { icone: '📅', titulo: 'Data', texto: config.data, sub: semana },
-    { icone: '⏰', titulo: 'Horário', texto: config.horario.replace(':', 'h'), sub: 'chegue com calma 💕' },
+    { icone: '⏰', titulo: 'Horário', texto: `A partir das ${config.horario.replace(':', 'h')}`, sub: 'chegue com calma 💕' },
     { icone: '📍', titulo: 'Local', texto: config.local, sub: config.endereco },
+    { icone: '🦋', titulo: 'Tema', texto: 'Jardim das Borboletas', sub: 'rosa e lilás 💜' },
   ]
   return (
     <Secao titulo="Onde e quando">
@@ -97,8 +99,8 @@ export function Informacoes() {
         ))}
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <a className="botao-claro" href={preenchido(config.googleMaps) ? config.googleMaps : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(config.endereco)}`} target="_blank" rel="noreferrer">🗺️ Google Maps</a>
-        <a className="botao-claro" href={preenchido(config.waze) ? config.waze : `https://waze.com/ul?q=${encodeURIComponent(config.endereco)}&navigate=yes`} target="_blank" rel="noreferrer">🚗 Waze</a>
+        <a className="botao-claro" href={preenchido(config.googleMaps) ? config.googleMaps : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(config.endereco + ', Fortaleza - CE')}`} target="_blank" rel="noreferrer">🗺️ Google Maps</a>
+        <a className="botao-claro" href={preenchido(config.waze) ? config.waze : `https://waze.com/ul?q=${encodeURIComponent(config.endereco + ', Fortaleza - CE')}&navigate=yes`} target="_blank" rel="noreferrer">🚗 Waze</a>
       </div>
       <button className="botao mt-3 w-full" onClick={baixarAgenda}>📆 Adicionar à agenda</button>
     </Secao>
@@ -204,7 +206,7 @@ export function Rodape() {
     <footer className="mx-auto max-w-md px-4 pb-28 pt-6 text-center">
       <Borboleta tamanho={50} className="mx-auto" />
       <p className="mt-3 font-script text-4xl text-lilas-escuro">Esperamos você para voar com a gente! 🦋💕</p>
-      <p className="mt-3 font-semibold text-rosa-forte">Por favor, confirme até {config.confirmarAte}</p>
+      <p className="mt-3 font-semibold text-rosa-forte">{preenchido(config.confirmarAte) ? `Por favor, confirme até ${config.confirmarAte}` : 'Por favor, confirme sua presença 💜'}</p>
     </footer>
   )
 }

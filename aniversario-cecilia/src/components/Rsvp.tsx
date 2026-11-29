@@ -8,7 +8,7 @@ import { PixBox } from './Pix'
 import { Secao } from './Secoes'
 
 const INICIAL: Dados = {
-  nome: '', adultos: 1, criancas: 0, piscina: false, presente: null, tamanhoRoupa: '', tamanhoFralda: '',
+  nome: '', adultos: 1, criancas: 0, piscina: false, presente: null, tamanhoRoupa: '', tamanhoCalcado: '',
   outro: '', recado: '', valorCentavos: 0, pixAgora: true,
 }
 
@@ -100,14 +100,14 @@ export function Rsvp() {
           <AnimatePresence mode="wait">
             {d.presente === 'roupinha' && (
               <motion.div key="r" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
-                <p className="mt-3 text-sm font-semibold text-rosa-forte">💡 Ela veste tamanho {config.tamanhoRoupa}</p>
+                <p className="mt-3 text-sm font-semibold text-rosa-forte">💡 Roupas {config.tamanhoRoupa}</p>
                 <input className={`${campo} mt-2`} value={d.tamanhoRoupa} onChange={(e) => set('tamanhoRoupa', e.target.value)} placeholder="Tamanho (opcional)" maxLength={20} />
               </motion.div>
             )}
-            {d.presente === 'fraldas' && (
+            {d.presente === 'calcados' && (
               <motion.div key="f" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
-                <p className="mt-3 text-sm font-semibold text-rosa-forte">💡 Sugestão de tamanho: {config.tamanhoFralda}</p>
-                <input className={`${campo} mt-2`} value={d.tamanhoFralda} onChange={(e) => set('tamanhoFralda', e.target.value)} placeholder="Tamanho (opcional)" maxLength={20} />
+                <p className="mt-3 text-sm font-semibold text-rosa-forte">💡 Calçados {config.tamanhoCalcado}</p>
+                <input className={`${campo} mt-2`} value={d.tamanhoCalcado} onChange={(e) => set('tamanhoCalcado', e.target.value)} placeholder="Número (opcional)" maxLength={20} />
               </motion.div>
             )}
             {d.presente === 'surpresa' && (
