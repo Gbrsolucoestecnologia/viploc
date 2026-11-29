@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-rosa-claro: #F9D5E5;
+  --color-rosa: #F4A6C8;
+  --color-rosa-forte: #E2649E;
+  --color-lilas: #C8A2D8;
+  --color-lilas-escuro: #9B72CF;
+  --color-uva: #6B4596;
+  --color-perola: #FFF8FC;
+  --color-ouro: #E8C27A;
+  --font-script: 'Great Vibes', cursive;
+  --font-sans: 'Quicksand', 'Nunito', system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  background: var(--color-perola);
+  color: var(--color-uva);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.vidro {
+  background: rgb(255 255 255 / .62);
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  border: 1px solid rgb(255 255 255 / .8);
+  box-shadow: 0 10px 30px -12px rgb(155 114 207 / .35);
+}
+
+.texto-degrade {
+  background: linear-gradient(100deg, #E2649E, #9B72CF 55%, #E2649E);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: brilho-texto 5s linear infinite;
+}
+@keyframes brilho-texto { to { background-position: -200% 0; } }
+
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  border-radius: 999px; padding: .85rem 1.4rem; font-weight: 700;
+  background: linear-gradient(135deg, #F4A6C8, #9B72CF); color: white;
+  box-shadow: 0 8px 20px -8px rgb(155 114 207 / .7);
+  transition: transform .15s, box-shadow .15s;
+}
+.botao:active { transform: scale(.97); }
+.botao-claro {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  border-radius: 999px; padding: .7rem 1.1rem; font-weight: 600;
+  background: white; color: var(--color-lilas-escuro); border: 1.5px solid var(--color-lilas);
+}
+
+/* ---------- borboleta 3D ---------- */
+.borboleta { position: relative; perspective: 300px; transform-style: preserve-3d; }
+.borboleta .asa { position: absolute; top: 0; width: 50%; height: 100%; }
+.borboleta .asa-e { left: 0; transform-origin: right center; animation: bater-e var(--bater) ease-in-out infinite alternate; }
+.borboleta .asa-d { right: 0; transform-origin: left center; animation: bater-d var(--bater) ease-in-out infinite alternate; }
+.borboleta .asa-d svg { transform: scaleX(-1); }
+@keyframes bater-e { from { transform: rotateY(8deg); } to { transform: rotateY(72deg); } }
+@keyframes bater-d { from { transform: rotateY(-8deg); } to { transform: rotateY(-72deg); } }
+
+/* borboletas do fundo */
+.voo { position: absolute; animation: voo var(--dur) ease-in-out infinite; }
+@keyframes voo {
+  0%   { transform: translate(0, 0) rotate(-6deg); }
+  25%  { transform: translate(40px, -60px) rotate(8deg); }
+  50%  { transform: translate(-20px, -120px) rotate(-4deg); }
+  75%  { transform: translate(-50px, -50px) rotate(6deg); }
+  100% { transform: translate(0, 0) rotate(-6deg); }
+}
+
+.pulsar { animation: pulsar 3s ease-in-out infinite; }
+@keyframes pulsar {
+  0%, 100% { box-shadow: 0 0 0 6px rgb(244 166 200 / .35), 0 0 30px 6px rgb(200 162 216 / .45); }
+  50%      { box-shadow: 0 0 0 12px rgb(244 166 200 / .15), 0 0 50px 14px rgb(232 194 122 / .45); }
+}
+
+/* escrita do nome na intro */
+.nome-traco { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: tracar 2.6s ease-in-out .3s forwards; }
+@keyframes tracar { to { stroke-dashoffset: 0; } }
+.nome-preenche { opacity: 0; animation: preencher .9s ease 2.6s forwards; }
+@keyframes preencher { to { opacity: 1; } }
+
+.sem-scroll::-webkit-scrollbar { display: none; }
+.sem-scroll { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .nome-traco { stroke-dashoffset: 0; }
+  .nome-preenche { opacity: 1; }
+}
