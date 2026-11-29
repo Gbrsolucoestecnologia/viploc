@@ -78,7 +78,7 @@ export function Rsvp() {
         </div>
 
         <div>
-          <Rotulo>Vai usar a piscina? 🏊‍♀️</Rotulo>
+          <Rotulo>Vai usar a piscina? 🏊</Rotulo>
           <div className="grid grid-cols-2 gap-2">
             <Opcao ativo={d.piscina} onClick={() => set('piscina', true)}>Sim! 💦</Opcao>
             <Opcao ativo={!d.piscina} onClick={() => set('piscina', false)}>Não</Opcao>

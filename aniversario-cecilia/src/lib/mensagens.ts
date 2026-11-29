@@ -34,7 +34,7 @@ function comuns(r: Rsvp) {
   return [
     `🦋 *Adultos:* ${r.adultos}`,
     `🦋 *Crianças:* ${r.criancas === 0 ? 'nenhuma' : r.criancas}`,
-    `🏊‍♀️ *Piscina:* ${r.piscina ? 'sim' : 'não'}`,
+    `🏊 *Piscina:* ${r.piscina ? 'sim' : 'não'}`,
   ]
 }
 

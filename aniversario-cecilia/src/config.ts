@@ -63,4 +63,5 @@ export function dataDaFesta(): Date {
 export const preenchido = (v: string) => !!v && !v.startsWith('[')
 
 export const linkWhats = (texto: string) =>
-  `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(texto)}`
+  // api.whatsapp.com direto: o redirecionamento do wa.me estraga emojis em alguns celulares (vira ?)
+  `https://api.whatsapp.com/send?phone=${config.whatsapp}&text=${encodeURIComponent(texto.normalize("NFC"))}`
