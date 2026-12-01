@@ -1,6 +1,6 @@
 import {
   ArrowLeft, ArrowLeftRight, Ban, CheckCircle2, ClipboardCheck, Columns2, Download, FilePlus2, FileSignature, Gauge, Handshake, KeyRound, PauseCircle, Pencil,
-  PlayCircle, ReceiptText, RotateCcw, Send, Trash2, Upload, XCircle,
+  PenLine, PlayCircle, QrCode, ReceiptText, RotateCcw, Send, Trash2, Upload, XCircle,
 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -20,6 +20,8 @@ import { WhatsIcone } from '../ui/icones'
 import { RegistrarPagamento, type CobrancaPagar } from '../ui/Pagamento'
 import { Aditivos, AtualizarKm, ComparativoVistoria, PatrimonioContrato, Reativar, Renegociar, TrocarMoto } from './ContratoAcoes'
 import { Vistoria, type VistoriaRow } from './Vistoria'
+import { PixBoleto } from '../ui/PixBoleto'
+import { integracao } from '../lib/integracoes'
 
 type Contrato = DadosContrato & {
   status: string; observacoes: string; cliente_id: string; moto_id: string; criado_em: string
@@ -31,7 +33,8 @@ type Contrato = DadosContrato & {
 }
 type Cob = CobrancaPagar & { tipo: string; status: string; numero_parcela: number | null; encargos_pagos: number; cancelada_motivo: string }
 type Pag = { id: string; recibo_numero: string; data_pagamento: string; valor: number; valor_encargos: number; forma: string; status: string; comprovante_path: string | null; estorno_motivo: string; cobranca: { descricao: string }; recebedor: { nome: string } | null }
-type Versao = { id: string; codigo: string; modelo_tipo: string; arquivo_path: string; gerado_em: string; assinado: boolean; arquivo_assinado_path: string | null; assinado_em: string | null; gerador: { nome: string } | null }
+type Versao = { id: string; codigo: string; modelo_tipo: string; arquivo_path: string; gerado_em: string; assinado: boolean; arquivo_assinado_path: string | null; assinado_em: string | null; gerador: { nome: string } | null
+  assinatura_status: string | null; assinatura_links: { nome: string; url: string }[]; assinatura_enviada_em: string | null }
 type Resumo = { pago: number; em_aberto: number; vencido: number; credito_compra: number; saldo_quitacao: number }
 type Aba = 'cobrancas' | 'pagamentos' | 'condicoes' | 'documentos' | 'vistorias' | 'historico'
 
@@ -56,6 +59,10 @@ export default function ContratoDetalhe() {
   const [reciboFeito, setReciboFeito] = useState<Pag | null>(null)
   const [janela, setJanela] = useState<null | 'renegociar' | 'trocar' | 'reativar' | 'km' | 'comparar'>(null)
   const [versaoExtra, setVersaoExtra] = useState(0)
+  const [pix, setPix] = useState<Cob | null>(null)
+  const [assinaturaDigital, setAssinaturaDigital] = useState(false)
+  const [linksAssinatura, setLinksAssinatura] = useState<{ versao: string; links: { nome: string; url: string }[] } | null>(null)
+  const [pixAbertos, setPixAbertos] = useState<Set<string>>(new Set())
   const assinadoInput = useRef<HTMLInputElement>(null)
   const versaoAssinar = useRef<string>('')
 
@@ -74,6 +81,8 @@ export default function ContratoDetalhe() {
       supabase.from('vistorias').select('*').eq('contrato_id', id),
       supabase.rpc('contrato_resumo', { p_id: id }),
     ])
+    const { data: gw } = await supabase.from('cobranca_gateway').select('cobranca_id,cobranca:cobrancas!inner(contrato_id)').eq('status', 'pendente').eq('cobranca.contrato_id', id)
+    setPixAbertos(new Set((gw ?? []).map((x) => x.cobranca_id)))
     setCobs((c.data as Cob[]) ?? [])
     setPags((p.data as unknown as Pag[]) ?? [])
     setVersoes((v.data as unknown as Versao[]) ?? [])
@@ -83,6 +92,9 @@ export default function ContratoDetalhe() {
   useEffect(() => {
     carregar()
   }, [carregar])
+  useEffect(() => {
+    configuracoes().then((c) => setAssinaturaDigital(!!c?.integracoes?.assinatura?.ativo)).catch(() => {})
+  }, [])
 
   if (!ct) return <Carregando />
 
@@ -157,6 +169,19 @@ export default function ContratoDetalhe() {
       return supabase.rpc('contrato_marcar_assinado', { p_versao: versaoAssinar.current, p_arquivo_assinado: caminho })
     }, 'Versão marcada como assinada.')
     if (assinadoInput.current) assinadoInput.current.value = ''
+  }
+  async function assinarDigital(v: Versao) {
+    setOcupado(true)
+    try {
+      const r = await integracao<{ links: { nome: string; url: string }[] }>('assinatura/enviar', { versao_id: v.id })
+      avisar('ok', 'Documento enviado para assinatura digital.')
+      await carregar()
+      setLinksAssinatura({ versao: v.codigo, links: r.links })
+    } catch (e) {
+      avisar('erro', mensagemErro(e))
+    } finally {
+      setOcupado(false)
+    }
   }
   async function excluirVersao(v: Versao) {
     const r = await confirmar({ titulo: 'Excluir versão', texto: `Excluir a versão ${v.codigo}?`, botao: 'Excluir', perigo: true })
@@ -340,6 +365,7 @@ export default function ContratoDetalhe() {
                           <>
                             <button type="button" className="flex size-10 items-center justify-center rounded-xl bg-[#25d366]/15 text-[#25d366]" aria-label="Cobrar no WhatsApp" title="Cobrar no WhatsApp" onClick={() => cobrarNoWhatsApp(ct.cliente, c, ct, ct.moto, c.vencimento < hoje ? 'cobranca' : 'lembrete')}><WhatsIcone /></button>
                             <button type="button" className="botao-sec min-h-10 px-3 text-[13px]" onClick={() => segundaVia(c)}>2ª via</button>
+                            {pode('financeiro', 'criar') && c.tipo !== 'caucao' && <button type="button" className="botao-sec min-h-10 px-3 text-[13px]" onClick={() => setPix(c)}><QrCode size={14} /> Pix/boleto{pixAbertos.has(c.id) ? ' ✓' : ''}</button>}
                             {pode('financeiro', 'criar') && <button type="button" className="botao-ouro min-h-10 px-3 text-[13px]" onClick={() => setPagar(c)}>Registrar pagamento</button>}
                           </>
                         )}
@@ -422,7 +448,11 @@ export default function ContratoDetalhe() {
                         <p className="text-[12px] text-cinza-2">gerado {dataHora(v.gerado_em)} por {v.gerador?.nome ?? '—'}{v.assinado_em ? ` · assinado em ${dataHora(v.assinado_em)}` : ''}</p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <Selo tom={v.assinado ? 'ok' : 'alerta'}>{v.assinado ? 'Assinado' : 'Assinatura pendente'}</Selo>
+                        <Selo tom={v.assinado ? 'ok' : v.assinatura_status === 'recusado' ? 'erro' : v.assinatura_status === 'enviado' ? 'info' : 'alerta'}>
+                          {v.assinado ? 'Assinado' : v.assinatura_status === 'enviado' ? 'Aguardando assinatura digital' : v.assinatura_status === 'recusado' ? 'Recusado' : 'Assinatura pendente'}
+                        </Selo>
+                        {!v.assinado && v.assinatura_status === 'enviado' && <button type="button" className="botao-sec min-h-10 px-3 text-[13px]" onClick={() => setLinksAssinatura({ versao: v.codigo, links: v.assinatura_links })}>Link de assinatura</button>}
+                        {!v.assinado && editavel && assinaturaDigital && v.assinatura_status !== 'enviado' && <button type="button" className="botao-sec min-h-10 px-3 text-[13px]" disabled={ocupado} onClick={() => assinarDigital(v)}><PenLine size={14} /> Assinar digitalmente</button>}
                         <button type="button" className="botao-sec min-h-10 px-3 text-[13px]" onClick={() => abrirDocumento(v.assinado && v.arquivo_assinado_path ? v.arquivo_assinado_path : v.arquivo_path).catch((e) => avisar('erro', mensagemErro(e)))}>Abrir</button>
                         {!v.assinado && editavel && (
                           <>
@@ -504,6 +534,20 @@ export default function ContratoDetalhe() {
       {janela === 'reativar' && <Reativar ct={ct} onFechar={() => setJanela(null)} onFeito={() => { setJanela(null); setVersaoExtra((v) => v + 1); carregar() }} />}
       {janela === 'km' && <AtualizarKm moto={ct.moto} onFechar={() => setJanela(null)} onFeito={() => { setJanela(null); carregar() }} />}
       {janela === 'comparar' && vEntrega && vDevol && <ComparativoVistoria entregaId={vEntrega.id} devolucaoId={vDevol.id} onFechar={() => setJanela(null)} />}
+      <Modal aberto={!!linksAssinatura} onFechar={() => setLinksAssinatura(null)} titulo={`Assinatura digital · versão ${linksAssinatura?.versao ?? ''}`}
+        rodape={<button type="button" className="botao-sec" onClick={() => setLinksAssinatura(null)}>Fechar</button>}>
+        <div className="flex flex-col gap-3">
+          <p className="text-[14px] text-cinza">Envie o link para cada pessoa assinar na tela do celular. Quando todos assinarem, o PDF assinado volta sozinho para o contrato e a versão fica marcada como assinada.</p>
+          {linksAssinatura?.links.map((l) => (
+            <div key={l.url} className="cartao flex flex-wrap items-center gap-2 p-3">
+              <span className="min-w-0 flex-1 font-semibold">{l.nome}</span>
+              <button type="button" className="botao-sec min-h-10 px-3 text-[13px]" onClick={() => navigator.clipboard.writeText(l.url).then(() => avisar('ok', 'Link copiado.'))}>Copiar link</button>
+              {l.nome === ct.cliente.nome && <button type="button" className="botao-ouro min-h-10 px-3 text-[13px]" onClick={() => window.open(linkWhatsApp(ct.cliente.telefone, `Olá, ${ct.cliente.nome.split(' ')[0]}! Segue o link para assinar o contrato ${ct.numero} da VIP LOC: ${l.url}`), '_blank', 'noopener')}><WhatsIcone /> Enviar no WhatsApp</button>}
+            </div>
+          ))}
+        </div>
+      </Modal>
+      {pix && <PixBoleto cobranca={pix} cliente={ct.cliente} onFechar={() => { setPix(null); carregar() }} />}
       {editar && <EditarCondicoes ct={ct} onFechar={() => setEditar(false)} onSalvo={() => { setEditar(false); carregar() }} />}
     </>
   )

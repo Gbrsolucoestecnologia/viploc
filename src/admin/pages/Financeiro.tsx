@@ -10,6 +10,7 @@ import { cobrarNoWhatsApp } from '../lib/whatsapp'
 import { Abas, Cabecalho, Campo, Carregando, Kpi, Modal, Selo, SeloStatus, useAviso, useConfirmar, Vazio } from '../ui/base'
 import { WhatsIcone } from '../ui/icones'
 import { RegistrarPagamento } from '../ui/Pagamento'
+import { PixBoleto } from '../ui/PixBoleto'
 import { aplicarConsulta, Tabela, type Consulta } from '../ui/Tabela'
 import { Dre, FluxoCaixa, presets, SeletorPeriodo } from './Analises'
 
@@ -66,6 +67,7 @@ function ContasReceber() {
   const [periodo, setPeriodo] = useState('')
   const [versao, setVersao] = useState(0)
   const [pagar, setPagar] = useState<Receber | null>(null)
+  const [pix, setPix] = useState<Receber | null>(null)
   const [avulsa, setAvulsa] = useState(false)
   const [nova, setNova] = useState({ descricao: '', valor: '', vencimento: hojeISO(), categoria_id: '', observacao: '' })
   const [aging, setAging] = useState<{ faixa: string; valor: number }[]>([])
@@ -149,6 +151,7 @@ function ContasReceber() {
             chave: 'acoes', titulo: '', render: (l) => ['pendente', 'vencida', 'parcial'].includes(l.status) ? (
               <span className="flex justify-end gap-2" onClick={(e) => e.stopPropagation()}>
                 {l.cliente && <button type="button" className="flex size-10 items-center justify-center rounded-xl bg-[#25d366]/15 text-[#25d366]" aria-label="Cobrar no WhatsApp" onClick={() => cobrarNoWhatsApp(l.cliente!, l, l.contrato ?? undefined, undefined, l.vencimento < hoje ? 'cobranca' : 'lembrete')}><WhatsIcone /></button>}
+                {pode('financeiro', 'criar') && l.cliente && l.tipo !== 'caucao' && <button type="button" className="botao-sec min-h-10 px-3 text-[13px]" aria-label="Pix ou boleto" onClick={() => setPix(l)}>Pix</button>}
                 {pode('financeiro', 'criar') && <button type="button" className="botao-ouro min-h-10 px-3 text-[13px]" onClick={() => setPagar(l)}>Receber</button>}
               </span>
             ) : null,
@@ -157,6 +160,7 @@ function ContasReceber() {
         exportar={{ nome: 'contas-a-receber', colunas: [['Vencimento', (l) => data(l.vencimento)], ['Descrição', (l) => l.descricao], ['Cliente', (l) => l.cliente?.nome], ['Contrato', (l) => l.contrato?.numero], ['Valor', (l) => l.valor], ['Pago', (l) => l.valor_pago], ['Situação', (l) => STATUS_COBRANCA[l.status]?.[0]]] }}
         vazio={{ titulo: 'Nenhuma cobrança neste filtro' }}
       />
+      {pix && pix.cliente && <PixBoleto cobranca={pix} cliente={pix.cliente} onFechar={() => { setPix(null); setVersao((v) => v + 1) }} />}
       {pagar && <RegistrarPagamento cobranca={pagar} onFechar={() => setPagar(null)} onFeito={() => { setPagar(null); setVersao((v) => v + 1) }} />}
       <Modal aberto={avulsa} onFechar={() => setAvulsa(false)} titulo="Lançamento avulso a receber" largura="sm"
         rodape={<><button type="button" className="botao-sec" onClick={() => setAvulsa(false)}>Cancelar</button><button type="button" className="botao-ouro" onClick={salvarAvulsa}>Salvar</button></>}>

@@ -20,7 +20,7 @@ React + Vite + TypeScript + Tailwind CSS v4 + Framer Motion · Supabase (Postgre
 
 A chave **service_role/secret nunca vai para o site**: ela só existe dentro das Edge Functions, onde o Supabase a injeta sozinho (`SUPABASE_SERVICE_ROLE_KEY`). Veja `.env.example`.
 
-Segredos das Edge Functions (Supabase → Edge Functions → Secrets, ou `npx supabase secrets set NOME=valor`), usados só pelo e-mail diário:
+Segredos das Edge Functions (Supabase → Edge Functions → Secrets, ou `npx supabase secrets set NOME=valor`). Nenhum deles vai para a Vercel nem para o navegador. Para a Fase 2 (e-mail diário e relatório mensal):
 
 | Segredo | Para quê |
 | --- | --- |
@@ -28,6 +28,22 @@ Segredos das Edge Functions (Supabase → Edge Functions → Secrets, ou `npx su
 | `RESEND_API_KEY` | Chave da [Resend](https://resend.com) para enviar o e-mail. Sem ela, a função monta o e-mail mas não envia |
 | `RESUMO_REMETENTE` | Ex.: `VIP LOC <painel@viplocmotos.com.br>` (domínio verificado na Resend) |
 | `PAINEL_URL` | `https://viplocmotos.com.br/admin` (link do botão do e-mail) |
+
+Para a Fase 3 (integrações). Só cadastre os da integração que for usar; sem eles, a integração fica parada e o painel funciona como antes:
+
+| Segredo | Integração | Onde conseguir |
+| --- | --- | --- |
+| `ASAAS_API_KEY` | Pix/boleto | Asaas → Integrações → Chave de API |
+| `ASAAS_WEBHOOK_TOKEN` | Pix/boleto | Uma senha sua, também cadastrada no webhook do Asaas (campo "Token de autenticação") |
+| `ASAAS_URL` | Pix/boleto (opcional) | Só para testar no sandbox: `https://api-sandbox.asaas.com/v3` |
+| `WHATSAPP_TOKEN` | WhatsApp | Meta for Developers → app → WhatsApp → token permanente de usuário do sistema |
+| `WHATSAPP_PHONE_ID` | WhatsApp | Meta → WhatsApp → API Setup → "Phone number ID" |
+| `WHATSAPP_VERIFY_TOKEN` | WhatsApp | Uma senha sua, também usada ao cadastrar o webhook na Meta |
+| `WHATSAPP_APP_SECRET` | WhatsApp | Meta → app → Configurações → Básico → "Chave secreta do app" (confere a assinatura do webhook) |
+| `ZAPSIGN_TOKEN` | Assinatura | ZapSign → Configurações → Integração → Token de API |
+| `ZAPSIGN_WEBHOOK_SECRET` | Assinatura | Uma senha sua, usada no fim da URL do webhook (`?token=`) |
+| `TRACCAR_URL` | Rastreador | Endereço do seu servidor Traccar, ex.: `https://gps.seudominio.com.br` |
+| `TRACCAR_TOKEN` | Rastreador | Traccar → Preferências → Token (ou use `TRACCAR_USUARIO` + `TRACCAR_SENHA`) |
 
 Sem essas duas variáveis, o site público funciona normalmente com os dados fixos e o `/admin` mostra "Painel ainda não conectado".
 
@@ -44,8 +60,9 @@ Sem essas duas variáveis, o site público funciona normalmente com os dados fix
    npx supabase db push            # aplica supabase/migrations/*
    npx supabase functions deploy admin-usuarios
    npx supabase functions deploy resumo-diario --no-verify-jwt
+   npx supabase functions deploy integracoes --no-verify-jwt
    ```
-   Sem CLI: cole cada arquivo de `supabase/migrations/` (em ordem) no **SQL Editor**. Nesse caso, publique as funções pelo painel Edge Functions (na `resumo-diario`, desligue "Verify JWT": ela confere a senha do agendador ou o perfil de quem chama).
+   Sem CLI: cole cada arquivo de `supabase/migrations/` (em ordem) no **SQL Editor**. Nesse caso, publique as funções pelo painel Edge Functions (na `resumo-diario` e na `integracoes`, desligue "Verify JWT": elas conferem a senha do agendador, o token do webhook ou o perfil de quem chama).
 3. **Authentication → Sign In / Providers**: desligue **Allow new users to sign up** (não existe cadastro público).
 4. **Authentication → URL Configuration**: Site URL `https://viplocmotos.com.br` e, em Redirect URLs, `https://viplocmotos.com.br/admin/redefinir-senha`.
 5. **Authentication → Multi-Factor**: ative **TOTP** (2FA opcional por usuário).
@@ -56,7 +73,12 @@ Sem essas duas variáveis, o site público funciona normalmente com os dados fix
    select vault.create_secret('https://SEU_PROJECT_REF.supabase.co', 'viploc_url');
    select vault.create_secret('A_MESMA_SENHA_DO_CRON_SECRET', 'viploc_cron_secret');
    ```
-   Para testar: **Configurações → Alertas e e-mail → Enviar teste para mim**.
+   Para testar: **Configurações → Alertas e e-mail → Enviar teste para mim**. Os mesmos dois segredos do Vault ligam as rotinas da Fase 3 (Pix a cada 15 min, rastreador a cada 10 min, WhatsApp às 09h e relatório mensal no dia 1 às 06h45).
+9. **Integrações (Fase 3)**: cadastre os segredos da integração (tabela acima), abra **Configurações → Integrações**, clique em **Testar conexão**, copie a URL do webhook para o painel do provedor e ligue a rotina:
+   - **Asaas:** Integrações → Webhooks → nova URL com o token `ASAAS_WEBHOOK_TOKEN`, eventos de cobrança (`PAYMENT_RECEIVED`, `PAYMENT_CONFIRMED`, `PAYMENT_DELETED`, `PAYMENT_REFUNDED`).
+   - **WhatsApp:** em WhatsApp → Configuration, cole a URL do webhook e o `WHATSAPP_VERIFY_TOKEN`, e assine o campo `messages`. Crie e aprove no WhatsApp Manager três modelos em português (`lembrete_vencimento`, `vencimento_hoje`, `cobranca_vencida`; os nomes podem ser mudados no painel), cada um com 5 variáveis nesta ordem: nome, descrição da parcela, valor, vencimento, link/Pix. Exemplo: *"Olá, {{1}}! A {{2}} da VIP LOC, de {{3}}, vence em {{4}}. Pague por aqui: {{5}}"*.
+   - **ZapSign:** Configurações → Webhooks → URL `…/integracoes/webhook/zapsign?token=SEU_ZAPSIGN_WEBHOOK_SECRET`, eventos de documento assinado e recusado.
+   - **Traccar:** em cada moto, preencha o **ID do rastreador** com o identificador do dispositivo no Traccar (IMEI). Na 1ª leitura o km do rastreador é calibrado com o km da moto; depois sobe sozinho.
 
 ### 2. Primeiro administrador
 1. **Authentication → Users → Add user**: e-mail + senha, marque "Auto Confirm".
@@ -117,6 +139,31 @@ node supabase/tests/fase2.test.mjs
 node tests/painel.e2e.cjs   # Fase 1: contrato pelo painel + site e leads
 node tests/fase2.e2e.cjs    # Fase 2: OS → garantia, patrimônio, aditivo, troca de moto, relatórios
 ```
+
+**Fase 3 (integrações)** — testada contra um simulador dos provedores (Asaas, Meta, ZapSign, Traccar e Resend), sem contas reais:
+1. `node tests/mock-provedores.mjs` (simulador na porta 54399).
+2. Crie um arquivo de segredos de teste (ex.: `fn.env`) apontando para o simulador. O endereço é o gateway da rede Docker do Supabase: `docker network inspect supabase_network_viploc -f '{{(index .IPAM.Config 0).Gateway}}'` (ex.: `172.18.0.1`):
+   ```
+   CRON_SECRET=segredo-teste-123
+   ASAAS_URL=http://172.18.0.1:54399/asaas/v3
+   ASAAS_API_KEY=chave-asaas-teste
+   ASAAS_WEBHOOK_TOKEN=webhook-asaas-teste
+   WHATSAPP_API_URL=http://172.18.0.1:54399/meta
+   WHATSAPP_TOKEN=token-meta-teste
+   WHATSAPP_PHONE_ID=123456789
+   WHATSAPP_VERIFY_TOKEN=verifica-teste
+   WHATSAPP_APP_SECRET=app-secret-teste
+   ZAPSIGN_URL=http://172.18.0.1:54399/zapsign
+   ZAPSIGN_TOKEN=token-zapsign-teste
+   ZAPSIGN_WEBHOOK_SECRET=webhook-zapsign-teste
+   TRACCAR_URL=http://172.18.0.1:54399/traccar
+   TRACCAR_USUARIO=admin
+   TRACCAR_SENHA=admin
+   RESEND_URL=http://172.18.0.1:54399/resend
+   RESEND_API_KEY=re_teste
+   ```
+3. `npx supabase functions serve --env-file fn.env`
+4. `node supabase/tests/fase3.test.mjs` (Pix, webhooks, rotinas, WhatsApp, assinatura, rastreador e PDF mensal) e `node tests/fase3.e2e.cjs` (interface).
 
 ---
 
@@ -186,13 +233,21 @@ As permissões por módulo (ver/criar/editar/excluir) são editáveis em **Confi
 - [x] **E-mail diário de resumo** para gerentes e administradores (Resend), disparado pelo próprio banco
 - [x] Busca global também por nº de OS e de patrimônio
 
-## Próxima fase
+## Fase 3 — o que foi feito
 
-**Fase 3 — Integrações:** Traccar (GPS/km automático e moto fora da área) · gateway Pix/boleto com baixa automática (Asaas, Mercado Pago ou Efí) · WhatsApp API oficial (lembretes automáticos) · assinatura digital (ZapSign, Clicksign ou Autentique) · relatório mensal automático em PDF por e-mail no dia 1.
+- [x] **Pix e boleto com baixa automática (Asaas):** botão "Pix/boleto" em cada parcela (QR Code, copia e cola, linha digitável, boleto em PDF e página de pagamento, envio pelo WhatsApp), multa e juros iguais aos do painel, geração automática X dias antes do vencimento, baixa pelo webhook com recibo e caixa, conferência a cada 15 min (pagamento cujo aviso se perdeu) e cancelamento do Pix quando a parcela é paga no balcão
+- [x] **WhatsApp API oficial (Meta):** envio pelo painel e lembretes automáticos às 09h (X dias antes, no dia e 1/3/7 dias depois, configurável), com o link de pagamento; status enviada/entregue/lida pelo webhook; nunca repete a mesma mensagem no mesmo dia
+- [x] **Assinatura digital (ZapSign):** "Assinar digitalmente" em cada versão do contrato ou aditivo, link para o cliente (e para a VIP LOC, se quiser); o PDF assinado volta sozinho e a versão fica assinada
+- [x] **Rastreadores (Traccar):** posição a cada 10 min, localização na ficha da moto, mapa da frota, km automático (revisões por km), alertas de moto alugada parada e de moto fora da área permitida
+- [x] **Relatório mensal automático:** no dia 1, PDF do mês anterior (resumo, DRE, faturamento, contratos, clientes, frota, manutenção e inadimplência) enviado aos administradores e guardado em Relatórios → Relatórios mensais (dá para gerar de qualquer mês)
+- [x] **Configurações → Integrações:** liga/desliga e opções de cada integração, quais chaves faltam (sem mostrar valores), teste de conexão, URLs dos webhooks e registro das últimas execuções
+- [x] Segurança: chaves só no servidor; webhooks conferidos por token ou assinatura; rotinas só com a senha do agendador; ações do painel conferem o perfil
 
 ### Observações
 - O bloqueio após 5 tentativas é feito pelo painel. Quem chamar a API de login do Supabase diretamente esbarra no limite por IP do Supabase (passo 1.6), e não no bloqueio do painel.
 - As regras financeiras vêm zeradas e os modelos de contrato, aditivo e termo de garantia vêm com cláusulas a definir: isso é proposital, para não presumir condições que a VIP LOC não definiu.
 - Os intervalos dos planos de manutenção (ex.: óleo a cada 1.500 km) são exemplos: ajuste ao manual de cada modelo em Configurações.
 - A DRE é por regime de caixa (data do pagamento). Caução recebida e devolvida fica fora do resultado. Lançamentos manuais do caixa só entram se tiverem categoria.
+- Provedores escolhidos: Asaas, WhatsApp Cloud API (Meta), ZapSign e Traccar. Cada um fica num arquivo próprio em `supabase/functions/integracoes/` (`asaas.ts`, `whatsapp.ts`, `zapsign.ts`, `traccar.ts`): trocar por Mercado Pago/Efí ou Clicksign/Autentique é reescrever só aquele arquivo.
+- As integrações foram testadas contra um simulador que imita as APIs. Antes de ligar em produção, faça um teste real com cada conta (o Asaas tem sandbox: `ASAAS_URL=https://api-sandbox.asaas.com/v3`).
 - A rentabilidade por moto soma os pagamentos dos contratos da moto atual do contrato: depois de uma troca de moto, a receita passa a contar para a moto nova.

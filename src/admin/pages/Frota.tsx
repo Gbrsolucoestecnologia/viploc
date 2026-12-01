@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { Map as MapaIcone, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { urlPublica } from '../lib/arquivos'
@@ -9,6 +9,7 @@ import { FINALIDADE, STATUS_MOTO } from '../lib/tipos'
 import { Cabecalho, SeloStatus } from '../ui/base'
 import { aplicarConsulta, Tabela, type Consulta } from '../ui/Tabela'
 import { MotoForm, type Moto } from './MotoForm'
+import { MapaFrota } from './Rastreio'
 
 export default function Frota() {
   const { pode } = useAuth()
@@ -17,6 +18,7 @@ export default function Frota() {
   const [status, setStatus] = useState(params.get('status') ?? '')
   const [finalidade, setFinalidade] = useState('')
   const [novo, setNovo] = useState(params.get('novo') === '1')
+  const [mapa, setMapa] = useState(false)
 
   async function buscar(c: Consulta) {
     let q = supabase.from('motos').select('*', { count: 'exact' }).is('excluido_em', null)
@@ -37,7 +39,10 @@ export default function Frota() {
       <Cabecalho
         titulo="Frota"
         sub="Motos, documentos, vistorias e rentabilidade."
-        acoes={pode('frota', 'criar') && <button type="button" className="botao-ouro" onClick={() => setNovo(true)}><Plus size={16} /> Nova moto</button>}
+        acoes={<>
+          <button type="button" className="botao-sec" onClick={() => setMapa(true)}><MapaIcone size={16} /> Mapa da frota</button>
+          {pode('frota', 'criar') && <button type="button" className="botao-ouro" onClick={() => setNovo(true)}><Plus size={16} /> Nova moto</button>}
+        </>}
       />
       <Tabela<Moto>
         buscar={buscar}
@@ -84,6 +89,7 @@ export default function Frota() {
         }}
         vazio={{ titulo: 'Nenhuma moto encontrada' }}
       />
+      {mapa && <MapaFrota onFechar={() => setMapa(false)} />}
       {novo && <MotoForm onFechar={() => { setNovo(false); setParams({}) }} onSalvo={(id) => ir(`/admin/frota/${id}`)} />}
     </>
   )

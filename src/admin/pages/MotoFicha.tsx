@@ -12,6 +12,7 @@ import { Documentos } from '../ui/Documentos'
 import { Historico } from '../ui/Historico'
 import { MotoForm, type Moto } from './MotoForm'
 import { MotoManutencao, MotoMultas } from './MotoManutencao'
+import { Localizacao } from './Rastreio'
 
 type Aba = 'dados' | 'contratos' | 'documentos' | 'rentabilidade' | 'manutencao' | 'multas' | 'historico'
 
@@ -134,6 +135,7 @@ export default function MotoFicha() {
               <Linha k="Referência (FIPE)" v={brl(m.valor_referencia)} />
               <Linha k="Vitrine do site" v={m.exibir_no_site ? `Sim · ${m.finalidade === 'venda' ? brl(m.preco_venda) : `${brl(m.valor_semanal_site)}/semana`}` : 'Não'} />
             </dl>
+            <Localizacao moto={m} />
           </div>
         )}
         {aba === 'contratos' && (contratos.length === 0 ? <div className="cartao"><Vazio titulo="Esta moto ainda não teve contratos" /></div> : (

@@ -131,7 +131,7 @@ const iso = (n) => { const d = new Date(Date.now() + n * 86400000); return d.toI
   await dlg().getByLabel(rot('Novo valor por período (R$)')).fill('350');
   await dlg().getByLabel(rot('Motivo (obrigatório)')).fill('Cliente pediu prazo menor');
   await dlg().locator('button:has-text("Renegociar")').click();
-  await p.waitForTimeout(1800);
+  await p.locator('text=Aditivo nº 1 · Renegociação').waitFor({ timeout: 10000 }).catch(() => {});
   ok(await p.locator('text=Aditivo nº 1 · Renegociação').isVisible(), 'aditivo de renegociação registrado');
   await p.locator('button:has-text("Gerar aditivo (PDF)")').click();
   await p.waitForTimeout(3000);
@@ -150,12 +150,12 @@ const iso = (n) => { const d = new Date(Date.now() + n * 86400000); return d.toI
   // ---------- Relatórios e DRE ----------
   await p.goto(`${BASE}/admin/relatorios`);
   await p.waitForTimeout(1500);
-  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.locator('button:has-text("Excel")').first().click()]);
+  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.getByRole('button', { name: 'Excel', exact: true }).first().click()]);
   ok(dl.suggestedFilename().endsWith('.xlsx'), `faturamento exportado (${dl.suggestedFilename()})`);
   await p.locator('nav[aria-label="Relatórios"] button', { hasText: 'Custos de manutenção' }).click();
   await p.waitForTimeout(1500);
   ok(await p.locator(`text=${numeroOS}`).first().isVisible(), 'OS aparece no relatório de manutenção');
-  const [pdf] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.locator('button:has-text("PDF")').first().click()]);
+  const [pdf] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.getByRole('button', { name: 'PDF', exact: true }).first().click()]);
   ok(pdf.suggestedFilename().endsWith('.pdf'), `relatório em PDF (${pdf.suggestedFilename()})`);
   await p.goto(`${BASE}/admin/financeiro`);
   await p.locator('[role=tab]', { hasText: 'DRE' }).click();

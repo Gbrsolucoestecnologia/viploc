@@ -7,9 +7,10 @@ import { dataHora, hojeISO, lerValor } from '../lib/formato'
 import { supabase } from '../lib/supabase'
 import { PERFIS } from '../lib/tipos'
 import { senhaForte } from '../lib/validacao'
-import { Abas, Cabecalho, Campo, Carregando, Modal, Selo, useAviso, useConfirmar, Vazio } from '../ui/base'
+import { Abas, Cabecalho, Campo, Carregando, Modal, Selo, useAviso, useConfirmar } from '../ui/base'
 import { aplicarConsulta, Tabela, type Consulta } from '../ui/Tabela'
 import { Alertas, CategoriasPatrimonio, Planos, PreferenciaResumo } from './ConfiguracoesFase2'
+import { Integracoes } from './ConfiguracoesIntegracoes'
 
 type Aba = 'empresa' | 'financeiro' | 'mensagens' | 'modelos' | 'categorias' | 'planos' | 'patrimonio' | 'alertas' | 'usuarios' | 'permissoes' | 'conta' | 'auditoria' | 'dados' | 'integracoes'
 
@@ -507,27 +508,6 @@ function ExportarDados() {
           </button>
         ))}
       </div>
-    </div>
-  )
-}
-
-function Integracoes() {
-  const itens = [
-    ['Traccar (GPS)', 'Última localização no mapa, km automático e alerta de moto parada ou fora da área.'],
-    ['Gateway de pagamento (Asaas, Mercado Pago ou Efí)', 'Pix com QR Code e boleto por parcela, com baixa automática pelo webhook.'],
-    ['WhatsApp API oficial', 'Lembrete automático 1 dia antes, no dia e após o vencimento.'],
-    ['Assinatura digital (ZapSign, Clicksign ou Autentique)', 'Envio do contrato por link e retorno do documento assinado.'],
-    ['Relatório mensal por e-mail', 'No dia 1, o PDF do mês anterior enviado ao administrador. (O resumo diário por e-mail já funciona: veja Alertas e e-mail.)'],
-  ]
-  return (
-    <div className="grid gap-3 lg:grid-cols-2">
-      {itens.map(([t, d]) => (
-        <div key={t} className="cartao flex flex-col gap-2 p-5">
-          <div className="flex items-center justify-between gap-3"><p className="font-titulo font-bold">{t}</p><Selo>Fase 3</Selo></div>
-          <p className="text-[14px] text-cinza">{d}</p>
-        </div>
-      ))}
-      <div className="lg:col-span-2"><Vazio titulo="As credenciais dessas integrações ficarão aqui" texto="Elas serão guardadas no servidor (Supabase Secrets), nunca no navegador." /></div>
     </div>
   )
 }

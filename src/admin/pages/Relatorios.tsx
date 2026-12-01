@@ -7,10 +7,13 @@ import { brl, data, placa, telefone } from '../lib/formato'
 import { supabase } from '../lib/supabase'
 import { ESTADO_PATRIMONIO, FORMA_PAGAMENTO, MODALIDADE, OS_TIPO, STATUS_CLIENTE, STATUS_CONTRATO, STATUS_MOTO } from '../lib/tipos'
 import { Cabecalho, Carregando, Kpi, SeloStatus, useAviso, Vazio } from '../ui/base'
+import { abrirDocumento } from '../lib/arquivos'
+import { integracao } from '../lib/integracoes'
+import { dataHora } from '../lib/formato'
 import { Barras, Ranking, rotuloMes } from '../ui/Graficos'
 import { BotoesExportar, Dre, presets, SeletorPeriodo, type Periodo } from './Analises'
 
-type Rel = 'faturamento' | 'inadimplencia' | 'ocupacao' | 'rentabilidade' | 'manutencao' | 'contratos' | 'clientes' | 'patrimonio' | 'dre'
+type Rel = 'mensais' | 'faturamento' | 'inadimplencia' | 'ocupacao' | 'rentabilidade' | 'manutencao' | 'contratos' | 'clientes' | 'patrimonio' | 'dre'
 const RELATORIOS: [Rel, string, string][] = [
   ['faturamento', 'Faturamento', 'Recebido × previsto por mês e categoria'],
   ['inadimplencia', 'Inadimplência', 'Aging por cliente'],
@@ -21,6 +24,7 @@ const RELATORIOS: [Rel, string, string][] = [
   ['clientes', 'Clientes', 'Novos, ativos, inadimplentes e bloqueados'],
   ['patrimonio', 'Patrimônio', 'Valor e depreciação'],
   ['dre', 'DRE simplificada', 'Receitas, custos e resultado'],
+  ['mensais', 'Relatórios mensais (PDF)', 'Gerados todo dia 1 e enviados por e-mail'],
 ]
 
 const pct = (v: number) => `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
@@ -79,8 +83,8 @@ export default function Relatorios() {
   const [rel, setRel] = useState<Rel>('faturamento')
   const [periodo, setPeriodo] = useState<Periodo>(presets()[4])
   const fin = pode('financeiro')
-  const lista = RELATORIOS.filter(([k]) => fin || !['rentabilidade', 'dre'].includes(k))
-  const semPeriodo = rel === 'inadimplencia' || rel === 'patrimonio'
+  const lista = RELATORIOS.filter(([k]) => fin || !['rentabilidade', 'dre', 'mensais'].includes(k))
+  const semPeriodo = rel === 'inadimplencia' || rel === 'patrimonio' || rel === 'mensais'
   return (
     <>
       <Cabecalho titulo="Relatórios" sub="Todos com filtro por período e exportação para PDF (com a logo) e Excel." />
@@ -105,6 +109,7 @@ export default function Relatorios() {
           {rel === 'clientes' && <Clientes p={periodo} />}
           {rel === 'patrimonio' && <PatrimonioRel />}
           {rel === 'dre' && <Dre periodo={periodo} />}
+          {rel === 'mensais' && <Mensais />}
         </div>
       </div>
     </>
@@ -302,6 +307,53 @@ function PatrimonioRel() {
       <div className="cartao p-5"><h2 className="mb-4 font-titulo font-bold">Valor atual por categoria</h2>{d.por_categoria.length ? <Ranking formatar={brl} itens={d.por_categoria.map((c) => ({ rotulo: `${c.categoria} (${c.quantidade})`, valor: Number(c.valor_atual), detalhe: `compra ${brl(c.valor_compra)}` }))} /> : <p className="text-cinza-2">Nenhum item cadastrado.</p>}</div>
       <TabelaSimples<L> linhas={d.lista} vazio="Nenhum item cadastrado." colunas={[['Item', (l) => <><strong className="text-ouro-claro">{l.numero}</strong> {l.descricao}</>], ['Categoria', (l) => l.categoria], ['Onde está', (l) => l.cliente_nome ?? l.localizacao],
         ['Compra', (l) => brl(l.valor_compra), 'text-right tabular-nums'], ['Atual', (l) => brl(l.valor_atual), 'text-right tabular-nums'], ['Estado', (l) => <SeloStatus mapa={ESTADO_PATRIMONIO} valor={l.estado} />]]} />
+    </>
+  )
+}
+
+function Mensais() {
+  const avisar = useAviso()
+  const [lista, setLista] = useState<{ mes: string; arquivo_path: string; gerado_em: string; enviado_para: string[] }[] | null>(null)
+  const [mes, setMes] = useState(() => { const d = new Date(); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 7) })
+  const [enviar, setEnviar] = useState(false)
+  const [gerando, setGerando] = useState(false)
+  const carregar = () => supabase.from('relatorios_mensais').select('*').order('mes', { ascending: false }).then(({ data: d }) => setLista(d ?? []))
+  useEffect(() => {
+    carregar()
+  }, [])
+  async function gerar() {
+    setGerando(true)
+    try {
+      const r = await integracao<{ caminho: string; envio: string }>('relatorio/gerar', { mes, enviar })
+      avisar('ok', `Relatório de ${rotuloMes(mes, true)} gerado${enviar ? ` (e-mail: ${r.envio})` : ''}. Clique em “Abrir PDF”.`)
+      await carregar()
+    } catch (e) {
+      avisar('erro', mensagemErro(e))
+    } finally {
+      setGerando(false)
+    }
+  }
+  return (
+    <>
+      <div className="cartao flex flex-col gap-3 p-5">
+        <p className="text-[14px] text-cinza">Todo dia 1, às 06h45, o sistema gera o PDF do mês anterior (resumo, DRE, faturamento, contratos, clientes, frota, manutenção e inadimplência) e envia por e-mail aos administradores.</p>
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-cinza">Mês<input type="month" className="campo w-auto" value={mes} onChange={(e) => setMes(e.target.value)} /></label>
+          <label className="flex min-h-11 items-center gap-2 text-[14px]"><input type="checkbox" className="size-4 accent-[#D4AF37]" checked={enviar} onChange={(e) => setEnviar(e.target.checked)} /> Enviar por e-mail aos administradores</label>
+          <button type="button" className="botao-ouro" disabled={gerando || !mes} onClick={gerar}>{gerando ? 'Gerando…' : 'Gerar agora'}</button>
+        </div>
+      </div>
+      {!lista ? <Carregando /> : !lista.length ? <div className="cartao"><Vazio titulo="Nenhum relatório mensal ainda" /></div> : (
+        <ul className="cartao divide-y divide-borda">
+          {lista.map((r) => (
+            <li key={r.mes} className="flex flex-wrap items-center gap-3 px-4 py-3">
+              <span className="font-semibold capitalize">{rotuloMes(r.mes, true)}</span>
+              <span className="min-w-0 flex-1 text-[13px] text-cinza-2">gerado {dataHora(r.gerado_em)}{r.enviado_para.length ? ` · enviado para ${r.enviado_para.length} administrador(es)` : ''}</span>
+              <button type="button" className="botao-sec min-h-10 px-3 text-[13px]" onClick={() => abrirDocumento(r.arquivo_path).catch((e) => avisar('erro', mensagemErro(e)))}>Abrir PDF</button>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   )
 }

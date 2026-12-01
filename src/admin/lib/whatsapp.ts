@@ -14,10 +14,10 @@ export function linkWhatsApp(telefone: string, mensagem: string) {
   return `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`
 }
 
-let cacheConfig: { mensagens: Record<string, string>; financeiro: Record<string, unknown>; empresa: Record<string, string> } | null = null
+let cacheConfig: { mensagens: Record<string, string>; financeiro: Record<string, unknown>; empresa: Record<string, string>; integracoes: Record<string, { ativo?: boolean }> } | null = null
 export async function configuracoes() {
   if (cacheConfig) return cacheConfig
-  const { data: c } = await supabase.from('configuracoes').select('mensagens,financeiro,empresa').eq('id', 1).single()
+  const { data: c } = await supabase.from('configuracoes').select('mensagens,financeiro,empresa,integracoes').eq('id', 1).single()
   cacheConfig = c as typeof cacheConfig
   setTimeout(() => (cacheConfig = null), 60_000)
   return cacheConfig!

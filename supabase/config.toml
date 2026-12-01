@@ -419,3 +419,8 @@ enabled = true
 # A própria função confere o segredo ou o perfil de quem chama.
 [functions.resumo-diario]
 verify_jwt = false
+
+# Integrações (Fase 3): webhooks dos provedores e agendamentos chamam sem JWT;
+# cada rota confere o próprio acesso (token do webhook, x-cron-secret ou perfil).
+[functions.integracoes]
+verify_jwt = false
