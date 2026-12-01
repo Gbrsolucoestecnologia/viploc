@@ -1,11 +1,13 @@
 import { motion } from 'framer-motion'
 import { whatsappLink } from '../config'
+import { cliqueWhatsApp } from '../lib/leads'
 import { WhatsAppIcon } from './WhatsAppIcon'
 
 export function WhatsAppFloat() {
   return (
     <motion.a
       href={whatsappLink('Olá! Vim pelo site da VIPLOC Motos.')}
+      onClick={() => cliqueWhatsApp('botao_flutuante')}
       target="_blank"
       rel="noopener"
       aria-label="Falar com a VIPLOC no WhatsApp"

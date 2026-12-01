@@ -4,5 +4,16 @@
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+  },
+  "overrides": [
+    {
+      // O painel carrega dados do Supabase dentro de useEffect (padrão de busca
+      // assíncrona) e mantém contextos/hooks junto dos componentes que os usam.
+      "files": ["src/admin/**", "src/main.tsx"],
+      "rules": {
+        "react/set-state-in-effect": "off",
+        "react/only-export-components": "off"
+      }
+    }
+  ]
 }

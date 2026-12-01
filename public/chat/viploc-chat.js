@@ -4,6 +4,8 @@
    O cliente pode tocar nas opções ou digitar o número (1, 2, 3...). */
 (function () {
   "use strict";
+  // Não aparece na área administrativa.
+  if (location.pathname.indexOf("/admin") === 0) return;
 
   /* ---------- dados do site (vêm do próprio site) ---------- */
   function dados() {
@@ -85,7 +87,7 @@
     var topo = el("header", "vlc-topo");
     var avatar = el("span", "vlc-avatar");
     var img = el("img");
-    img.src = "img/emblema.webp";
+    img.src = "/img/emblema.webp";
     img.alt = "";
     avatar.appendChild(img);
     var titulos = el("div", "vlc-titulos");

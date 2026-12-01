@@ -1,3 +1,4 @@
+import { Lock } from 'lucide-react'
 import { config, whatsappLink } from '../config'
 import { useAcoes } from './acoes'
 
@@ -16,7 +17,7 @@ export function Footer() {
     <footer className="border-t border-line bg-ink pb-24 sm:pb-0">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 text-[15px] text-muted sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="flex flex-col gap-4">
-          <img src="img/logo-viploc-600.webp" alt="VIPLOC — Locação de Motos" width={600} height={193} loading="lazy" className="h-14 w-auto self-start" />
+          <img src="/img/logo-viploc-600.webp" alt="VIPLOC — Locação de Motos" width={600} height={193} loading="lazy" className="h-14 w-auto self-start" />
           <p className="max-w-xs">Locação semanal de motocicletas em {config.cidade}.</p>
         </div>
         <nav aria-label="Rodapé" className="flex flex-col gap-1">
@@ -47,7 +48,13 @@ export function Footer() {
       </div>
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-[13px] text-[#8a8782] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© 2026 VIPLOC Motos. Todos os direitos reservados.</p>
+          <p className="flex items-center gap-2">
+            © 2026 VIPLOC Motos. Todos os direitos reservados.
+            {/* Acesso discreto à área administrativa */}
+            <a href="/admin/login" aria-label="Área restrita" title="Área restrita" className="inline-flex size-8 items-center justify-center text-[#555] transition-colors hover:text-gold">
+              <Lock size={15} aria-hidden="true" />
+            </a>
+          </p>
           <div className="flex gap-5">
             <button type="button" onClick={() => abrirLegal('termos-uso')} className="min-h-11 transition hover:text-gold">
               Termos de uso

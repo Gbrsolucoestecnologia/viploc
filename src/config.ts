@@ -26,7 +26,8 @@ export const config = {
   hero: {
     titulo: 'Sua próxima moto está aqui.',
     subtitulo: 'Alugue sua moto por semana, tenha mais liberdade para trabalhar e conte com a praticidade que você precisa.',
-    imagem: 'img/fachada-loja.webp',
+    imagem: '/img/fachada-loja.webp',
+    video: '',
   },
   sobre: {
     texto:
@@ -39,7 +40,7 @@ export const config = {
   },
   // Fotos da estrutura. Sem `foto`, aparece o espaço reservado.
   estrutura: [
-    { titulo: 'Fachada', foto: 'img/fachada-loja.webp', alt: 'Fachada da loja VIPLOC Motos à noite, com a logomarca iluminada' },
+    { titulo: 'Fachada', foto: '/img/fachada-loja.webp', alt: 'Fachada da loja VIPLOC Motos à noite, com a logomarca iluminada' },
     { titulo: 'Interior da loja', alt: 'Interior da loja VIPLOC Motos' },
     { titulo: 'Espaço de atendimento', alt: 'Espaço de atendimento da VIPLOC Motos' },
     { titulo: 'Área de retirada', alt: 'Área de retirada das motocicletas' },
@@ -51,9 +52,15 @@ export const config = {
 export const whatsappLink = (mensagem?: string) =>
   `https://wa.me/${config.whatsapp}${mensagem ? `?text=${encodeURIComponent(mensagem)}` : ''}`
 
-const destino = encodeURIComponent(`${config.endereco}, ${config.cidade}`)
-export const comoChegarLink = config.mapaLink || `https://www.google.com/maps/dir/?api=1&destination=${destino}`
-export const mapaEmbedLink = `https://maps.google.com/maps?q=${destino}&z=16&output=embed`
+// Links do mapa. São recalculados quando o painel muda o endereço (atualizarLinks).
+export let comoChegarLink = ''
+export let mapaEmbedLink = ''
+export function atualizarLinks() {
+  const destino = encodeURIComponent(`${config.endereco}, ${config.cidade}`)
+  comoChegarLink = config.mapaLink || `https://www.google.com/maps/dir/?api=1&destination=${destino}`
+  mapaEmbedLink = `https://maps.google.com/maps?q=${destino}&z=16&output=embed`
+}
+atualizarLinks()
 
 export const brl = (v: number | null | undefined) =>
   v == null ? 'R$ [VALOR]' : v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })

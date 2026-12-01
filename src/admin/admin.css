@@ -1,0 +1,169 @@
+/* Painel administrativo VIP LOC — carregado só em /admin. */
+@import 'tailwindcss' source(none);
+@source './';
+
+@theme {
+  --color-fundo: #080808;
+  --color-painel: #121212;
+  --color-painel-2: #181818;
+  --color-borda: #1e1e1e;
+  --color-borda-2: #2a2a2a;
+  --color-ouro: #d4af37;
+  --color-ouro-claro: #f5d97a;
+  --color-ouro-escuro: #a8841f;
+  --color-branco: #ffffff;
+  --color-cinza: #bdbdbd;
+  --color-cinza-2: #8a8a8a;
+  --color-ok: #22c55e;
+  --color-alerta: #f59e0b;
+  --color-erro: #ef4444;
+  --color-info: #3b82f6;
+
+  --font-titulo: 'Montserrat', 'Poppins', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-cartao: 14px;
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--color-fundo);
+    color: var(--color-branco);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ouro-claro);
+    outline-offset: 2px;
+  }
+  input,
+  select,
+  textarea {
+    color-scheme: dark;
+  }
+  ::selection {
+    background: var(--color-ouro);
+    color: #000;
+  }
+}
+
+@utility ouro-metal {
+  background: linear-gradient(135deg, #f5d97a, #d4af37 50%, #a8841f);
+}
+@utility texto-ouro {
+  background: linear-gradient(135deg, #f5d97a, #d4af37 50%, #a8841f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility rotulo {
+  font-family: var(--font-titulo);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-cinza-2);
+}
+@utility cartao {
+  background: var(--color-painel);
+  border: 1px solid var(--color-borda);
+  border-radius: var(--radius-cartao);
+}
+@utility botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background-color 0.15s, border-color 0.15s, opacity 0.15s, transform 0.1s;
+  white-space: nowrap;
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+@utility botao-ouro {
+  @apply botao text-black ouro-metal;
+  font-weight: 700;
+  &:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+}
+@utility botao-sec {
+  @apply botao border border-borda-2 bg-painel-2 text-branco;
+  &:hover:not(:disabled) {
+    border-color: var(--color-ouro);
+  }
+}
+@utility botao-perigo {
+  @apply botao border border-erro/40 bg-erro/10 text-erro;
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-erro) 18%, transparent);
+  }
+}
+@utility campo {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--color-borda-2);
+  background: var(--color-fundo);
+  color: var(--color-branco);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  &::placeholder {
+    color: #6b6b6b;
+  }
+  &:focus {
+    border-color: var(--color-ouro);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ouro) 22%, transparent);
+  }
+  &[aria-invalid='true'] {
+    border-color: var(--color-erro);
+  }
+}
+
+/* Skeleton loading */
+@utility esqueleto {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #161616 0%, #222 40%, #161616 80%);
+  background-size: 200% 100%;
+  animation: esqueleto 1.2s ease-in-out infinite;
+}
+@keyframes esqueleto {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media print {
+  .nao-imprimir {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

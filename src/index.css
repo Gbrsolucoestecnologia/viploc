@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* O painel tem a própria folha de estilo (src/admin/admin.css). */
+@source not "./admin";
 
 /* Direção: showroom noturno — grafite profundo, luz dourada da fachada,
    laranja só em detalhes de energia. Títulos em Archivo largo (wdth 115-125). */

@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { AlertCircle, AtSign, Send } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { config, whatsappLink } from '../config'
+import { cliqueWhatsApp, registrarLead } from '../lib/leads'
 import { emailValido, mascaraTelefone, telefoneValido } from '../lib/validacao'
 import { fadeUp, inView, stagger } from './motion'
 import { WhatsAppIcon } from './WhatsAppIcon'
@@ -38,6 +39,7 @@ export function Contato() {
     const texto = linhas.join('\n')
     const l = whatsappLink(texto)
     window.open(l, '_blank', 'noopener')
+    registrarLead({ nome, telefone, email, interesse: 'outro', origem: 'contato', mensagem })
     setLink(l)
   }
 
@@ -59,7 +61,7 @@ export function Contato() {
             Tirou a dúvida, já pode solicitar. Ainda não? Manda sua mensagem que a equipe responde pelo WhatsApp.
           </motion.p>
           <motion.div variants={fadeUp} className="flex flex-col gap-3">
-            <a href={whatsappLink()} target="_blank" rel="noopener" className="card glint flex min-h-16 items-center gap-4 p-4 transition hover:border-gold/50">
+            <a href={whatsappLink()} onClick={() => cliqueWhatsApp('contato')} target="_blank" rel="noopener" className="card glint flex min-h-16 items-center gap-4 p-4 transition hover:border-gold/50">
               <span className="flex size-12 items-center justify-center rounded-2xl bg-[#25d366] text-white">
                 <WhatsAppIcon size={24} />
               </span>

@@ -3,8 +3,8 @@ import { fadeUp, inView, stagger } from './motion'
 
 // Faixa "Sem consulta ao SPC e Serasa", com as logos riscadas.
 const selos = [
-  { src: 'img/selos/serasa.png', alt: 'Serasa' },
-  { src: 'img/selos/spc-brasil.png', alt: 'SPC Brasil' },
+  { src: '/img/selos/serasa.png', alt: 'Serasa' },
+  { src: '/img/selos/spc-brasil.png', alt: 'SPC Brasil' },
 ]
 const tags = ['Aprovamos negativados', 'Opção de compra', 'Até 12x no cartão']
 

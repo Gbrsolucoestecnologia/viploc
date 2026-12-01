@@ -23,14 +23,18 @@ export function Hero() {
   return (
     <section id="inicio" ref={ref} aria-labelledby="hero-titulo" className="relative flex min-h-[min(100svh,900px)] items-end overflow-hidden bg-ink">
       <motion.div aria-hidden="true" style={{ y: imgY }} className="absolute inset-0">
-        <motion.img
-          src={config.hero.imagem}
-          alt=""
-          className="h-full w-full object-cover object-[60%_55%]"
-          initial={{ scale: 1.15 }}
-          animate={{ scale: 1.04 }}
-          transition={{ duration: 2.4, ease: [0.2, 0.7, 0.2, 1] }}
-        />
+        {config.hero.video ? (
+          <video src={config.hero.video} poster={config.hero.imagem} autoPlay muted loop playsInline className="h-full w-full object-cover object-[60%_55%]" />
+        ) : (
+          <motion.img
+            src={config.hero.imagem}
+            alt=""
+            className="h-full w-full object-cover object-[60%_55%]"
+            initial={{ scale: 1.15 }}
+            animate={{ scale: 1.04 }}
+            transition={{ duration: 2.4, ease: [0.2, 0.7, 0.2, 1] }}
+          />
+        )}
       </motion.div>
       {/* iluminação cinematográfica */}
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-ink via-ink/75 to-ink/10" />

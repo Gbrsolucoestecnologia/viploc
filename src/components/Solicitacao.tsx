@@ -8,6 +8,7 @@ import { termos } from '../data/termos'
 import { cpfParcial, cpfValido, emailValido, gerarProtocolo, mascaraCpf, mascaraTelefone, telefoneValido } from '../lib/validacao'
 import { diasEntre, formatarData, type DataISO } from '../lib/datas'
 import { MiniCalendario } from './MiniCalendario'
+import { registrarLead } from '../lib/leads'
 import { Modal } from './Modal'
 import { MotoFoto } from './MotoFoto'
 import { WhatsAppIcon } from './WhatsAppIcon'
@@ -111,6 +112,11 @@ export function Solicitacao({ open, onClose, inicial }: Props) {
     ].join('\n')
     const link = whatsappLink(msg)
     window.open(link, '_blank', 'noopener')
+    // Lead no painel, sem o CPF.
+    registrarLead({
+      nome: dados.nome.trim(), telefone: dados.telefone, email: dados.email.trim(), interesse: 'alugar', origem: 'formulario_locacao',
+      mensagem: `Solicitação ${protocolo}: ${nomeMoto(moto)} · plano ${plano.nome} · retirada ${formatarData(retirada)} · devolução ${formatarData(devolucao)}`,
+    })
     setEnviado({ protocolo, link })
   }
 

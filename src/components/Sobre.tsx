@@ -34,7 +34,7 @@ export function Sobre() {
         >
           <div aria-hidden="true" className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0_46px,rgba(227,168,43,0.05)_46px_48px)]" />
           <motion.img
-            src="img/emblema.webp"
+            src="/img/emblema.webp"
             alt="Emblema da VIPLOC: moto dourada dentro de um escudo"
             width={415}
             height={360}

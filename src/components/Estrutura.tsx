@@ -116,8 +116,8 @@ export function Estrutura() {
               <p className="vl-video-desc">Assista ao vídeo com o trajeto até a VIPLOC e chegue sem erro.</p>
             </div>
             <video
-              src="video/como-chegar-hd.mp4"
-              poster="img/como-chegar-capa.webp"
+              src="/video/como-chegar-hd.mp4"
+              poster="/img/como-chegar-capa.webp"
               controls
               playsInline
               preload="none"

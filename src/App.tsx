@@ -1,5 +1,5 @@
 import { MotionConfig } from 'framer-motion'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AcoesContext, type Legal as QualLegal } from './components/acoes'
 import { AvisoDemo } from './components/AvisoDemo'
 import { ComoFunciona } from './components/ComoFunciona'
@@ -22,11 +22,17 @@ import { Sobre } from './components/Sobre'
 import { Solicitacao } from './components/Solicitacao'
 import { Venda } from './components/Venda'
 import { WhatsAppFloat } from './components/WhatsAppFloat'
+import { carregarConteudo, conteudo } from './lib/conteudo'
 
 export default function App() {
   const [solicitacao, setSolicitacao] = useState<{ aberta: boolean; vez: number; pre: { motoId?: string; planoId?: string } }>({ aberta: false, vez: 0, pre: {} })
   const [motoAberta, setMotoAberta] = useState<string | null>(null)
   const [legal, setLegal] = useState<QualLegal | null>(null)
+  // Conteúdo do painel: quando chega, o App redesenha com os dados novos.
+  const [, setVersao] = useState(0)
+  useEffect(() => {
+    carregarConteudo().then((mudou) => mudou && setVersao((v) => v + 1))
+  }, [])
 
   const alugar = useCallback((pre: { motoId?: string; planoId?: string } = {}) => {
     setMotoAberta(null)
@@ -41,6 +47,11 @@ export default function App() {
     // reducedMotion="user": desliga movimentos quando o sistema pede menos animação.
     <MotionConfig reducedMotion="user">
       <AcoesContext.Provider value={acoes}>
+        {conteudo.preview && (
+          <div role="note" className="fixed inset-x-0 bottom-0 z-[60] bg-orange px-4 py-2 text-center text-[13px] font-bold text-ink">
+            Pré-visualização do rascunho — ainda não publicado
+          </div>
+        )}
         <Intro />
         <Header />
         <main>

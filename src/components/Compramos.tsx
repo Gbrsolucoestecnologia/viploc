@@ -38,7 +38,7 @@ export function Compramos() {
               </a>
             </motion.div>
             <motion.div variants={fadeUp} className="vl-cp-visual">
-              <img src="img/motos/cg160-start-vermelha.webp" alt="Moto na loja VIPLOC" loading="lazy" decoding="async" />
+              <img src="/img/motos/cg160-start-vermelha.webp" alt="Moto na loja VIPLOC" loading="lazy" decoding="async" />
               <span className="vl-cp-tag">Avaliação na loja</span>
               <div className="vl-cp-pix">
                 <span className="vl-cp-pix-sigla" aria-hidden="true">

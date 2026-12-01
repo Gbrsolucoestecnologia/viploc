@@ -39,7 +39,7 @@ export function Header() {
     >
       <nav aria-label="Principal" className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-6 px-4 sm:px-6">
         <a href="#inicio" onClick={() => setAberto(false)} className="flex min-h-11 shrink-0 items-center" aria-label="VIPLOC Motos — início">
-          <img src="img/logo-viploc-600.webp" alt="VIPLOC — Locação de Motos" width={600} height={193} className="h-10 w-auto sm:h-11" />
+          <img src="/img/logo-viploc-600.webp" alt="VIPLOC — Locação de Motos" width={600} height={193} className="h-10 w-auto sm:h-11" />
         </a>
 
         <div className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1 backdrop-blur lg:flex">
