@@ -23,6 +23,8 @@ concurrency:
 
 jobs:
   publicar:
+    # O ambiente github-pages só aceita o branch padrão do repositório.
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     environment:
       name: github-pages
