@@ -189,7 +189,7 @@ export function PatrimonioFicha() {
   const ed = pode('patrimonio', 'editar') && b.estado !== 'baixado'
   async function gerarQr() {
     const QRCode = (await import('qrcode')).default
-    setQr(await QRCode.toDataURL(`${location.origin}/admin/patrimonio/${id}`, { width: 512, margin: 1 }))
+    setQr(await QRCode.toDataURL(`${location.origin}${import.meta.env.BASE_URL}admin/patrimonio/${id}`, { width: 512, margin: 1 }))
   }
   async function baixar() {
     const r = await confirmar({ titulo: `Dar baixa em ${b!.numero}`, texto: 'O item sai do patrimônio ativo (perda, quebra, venda ou descarte). O histórico continua.', botao: 'Dar baixa', perigo: true, motivo: 'obrigatorio' })

@@ -10,11 +10,13 @@ import { aplicarCache } from './lib/conteudo'
 const AdminApp = lazy(() => import('./admin/AdminApp.tsx'))
 
 // Conteúdo do painel já visto antes: aplica já, sem esperar a rede.
-if (!location.pathname.startsWith('/admin')) aplicarCache()
+// No GitHub Pages o site roda em /viploc/; no domínio próprio, em /.
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+if (!location.pathname.startsWith(`${BASE}/admin`)) aplicarCache()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={BASE || undefined}>
       <Routes>
         <Route
           path="/admin/*"

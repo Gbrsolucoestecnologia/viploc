@@ -1,0 +1,48 @@
+# Publica o site no GitHub Pages a cada push no main:
+# https://gbrsolucoestecnologia.github.io/viploc/
+# Antes, ative em Settings → Pages → Source: "GitHub Actions".
+# Para o painel funcionar, cadastre em Settings → Secrets and variables → Actions
+# os segredos VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY (sem eles, o site abre
+# com os dados de exemplo e o /admin mostra "Painel ainda não conectado").
+name: Publicar no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      # Rotas como /viploc/admin abrem direto (o GitHub Pages devolve o 404.html = o app).
+      - run: cp dist/index.html dist/404.html && touch dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v4

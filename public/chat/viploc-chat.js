@@ -5,7 +5,9 @@
 (function () {
   "use strict";
   // Não aparece na área administrativa.
-  if (location.pathname.indexOf("/admin") === 0) return;
+  // Pasta do site (ex.: "/" ou "/viploc/"), a partir do endereço deste script.
+  var BASE = ((document.currentScript && document.currentScript.src) || "/chat/").replace(/^https?:\/\/[^/]+/, "").replace(/chat\/viploc-chat\.js.*$/, "");
+  if (location.pathname.indexOf(BASE + "admin") === 0) return;
 
   /* ---------- dados do site (vêm do próprio site) ---------- */
   function dados() {
@@ -87,7 +89,7 @@
     var topo = el("header", "vlc-topo");
     var avatar = el("span", "vlc-avatar");
     var img = el("img");
-    img.src = "/img/emblema.webp";
+    img.src = BASE + "img/emblema.webp";
     img.alt = "";
     avatar.appendChild(img);
     var titulos = el("div", "vlc-titulos");

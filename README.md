@@ -94,6 +94,14 @@ Sem essas duas variáveis, o site público funciona normalmente com os dados fix
 2. Em **Settings → Environment Variables**, cadastre `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
 3. Ligue o domínio `viplocmotos.com.br`.
 
+### 3b. Alternativa gratuita: GitHub Pages
+O repositório já tem a publicação automática em `.github/workflows/pages.yml`. A cada push no `main`, o site vai para `https://gbrsolucoestecnologia.github.io/viploc/`.
+1. **Settings → Pages → Build and deployment → Source: GitHub Actions** (uma vez só).
+2. Opcional, para o painel funcionar: **Settings → Secrets and variables → Actions**, cadastre `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` e, no Supabase, adicione `https://gbrsolucoestecnologia.github.io/viploc/admin/redefinir-senha` nas Redirect URLs.
+3. Para publicar de novo sem mudar código: **Actions → Publicar no GitHub Pages → Run workflow**.
+
+O build usa `BASE_PATH=/viploc/` (o site fica numa subpasta); na Vercel/domínio próprio continua `/`.
+
 ### 4. Primeiros ajustes no painel
 - **Configurações → Empresa**: CNPJ, e-mail, telefones (aparecem nos PDFs).
 - **Configurações → Regras financeiras**: multa, juros ao dia, tolerância, dias para inadimplência, caução padrão e **chave Pix**. Vêm zeradas: nada é cobrado até a VIP LOC definir.

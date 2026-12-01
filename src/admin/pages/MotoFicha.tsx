@@ -57,7 +57,7 @@ export default function MotoFicha() {
 
   async function gerarQr() {
     const QRCode = (await import('qrcode')).default
-    setQr(await QRCode.toDataURL(`${location.origin}/admin/frota/${id}`, { width: 512, margin: 1, color: { dark: '#000000', light: '#ffffff' } }))
+    setQr(await QRCode.toDataURL(`${location.origin}${import.meta.env.BASE_URL}admin/frota/${id}`, { width: 512, margin: 1, color: { dark: '#000000', light: '#ffffff' } }))
   }
 
   async function arquivar() {

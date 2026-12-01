@@ -93,7 +93,7 @@ export function Login() {
     e.preventDefault()
     if (!emailValido(email)) return setErro('Informe um e-mail válido.')
     setCarregando(true)
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${location.origin}/admin/redefinir-senha` })
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${location.origin}${import.meta.env.BASE_URL}admin/redefinir-senha` })
     setCarregando(false)
     if (error) return setErro(mensagemErro(error))
     setModo('enviado')
