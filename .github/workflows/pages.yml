@@ -8,7 +8,8 @@ name: Publicar no GitHub Pages
 
 on:
   push:
-    branches: [main]
+    # main e o branch padrão atual do repositório (o Pages só publica do branch padrão)
+    branches: [main, ccr-5afe015d-awrnex]
   workflow_dispatch:
 
 permissions:
