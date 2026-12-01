@@ -14,9 +14,11 @@ function caminhosComBase(): Plugin {
     enforce: 'pre',
     transform(code, id) {
       if (base === '/' || !/\/src\/.*\.(t|j)sx?$/.test(id)) return null
+      // Base relativa ("./", usada no artefato): as rotas do painel viram "#/admin…".
+      const rota = base === './' ? (q: string, resto: string) => (resto.startsWith('admin') ? `${q}#/${resto}` : `${q}./${resto}`) : (q: string, resto: string) => `${q}${base}${resto}`
       const novo = code
         .replace(/(["'`])\/(img|video)\//g, `$1${base}$2/`)
-        .replace(/href=(["'])\/(?!\/)/g, `href=$1${base}`)
+        .replace(/href=(["'])\/(?!\/)([^"']*)/g, (_m, q: string, resto: string) => `href=${rota(q, resto)}`)
         .replace(/href=\{`\/(?!\/)/g, `href={\`${base}`)
       return novo === code ? null : { code: novo, map: null }
     },

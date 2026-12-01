@@ -7,7 +7,7 @@
   // Não aparece na área administrativa.
   // Pasta do site (ex.: "/" ou "/viploc/"), a partir do endereço deste script.
   var BASE = ((document.currentScript && document.currentScript.src) || "/chat/").replace(/^https?:\/\/[^/]+/, "").replace(/chat\/viploc-chat\.js.*$/, "");
-  if (location.pathname.indexOf(BASE + "admin") === 0) return;
+  if (location.pathname.indexOf(BASE + "admin") === 0 || location.hash.indexOf("#/admin") === 0) return;
 
   /* ---------- dados do site (vêm do próprio site) ---------- */
   function dados() {

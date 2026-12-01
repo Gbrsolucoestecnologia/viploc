@@ -9,7 +9,7 @@ const OURO = 'linear-gradient(135deg, #f5d97a, #d4af37 50%, #a8841f)'
 const ROBO = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|lighthouse|pagespeed|preview|embed/i
 
 function deveMostrar() {
-  if (location.pathname.startsWith(`${import.meta.env.BASE_URL}admin`)) return false
+  if (location.pathname.startsWith(`${import.meta.env.BASE_URL}admin`) || location.hash.startsWith('#/admin')) return false
   if (ROBO.test(navigator.userAgent)) return false
   // Com ?intro no endereço, a abertura aparece sempre (útil pra revisar).
   if (new URLSearchParams(location.search).has('intro')) return true

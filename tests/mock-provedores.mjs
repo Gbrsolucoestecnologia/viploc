@@ -3,6 +3,7 @@
 // guarda as requisições recebidas em /__mock/requisicoes.
 // Uso: node tests/mock-provedores.mjs [porta]   (padrão 54399)
 import http from 'node:http'
+import QRCode from 'qrcode'
 
 const PORTA = Number(process.argv[2] ?? 54399)
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMB/axh6WkAAAAASUVORK5CYII='
@@ -41,7 +42,11 @@ const servidor = http.createServer(async (req, res) => {
     if (m) {
       const pg = estado.pagamentos[m[1]]
       if (!pg) return json({ errors: [{ description: 'não encontrado' }] }, 404)
-      if (m[2] === '/pixQrCode') return json({ encodedImage: PNG, payload: `00020126580014BR.GOV.BCB.PIX0136${m[1]}5204000053039865802BR5907VIP LOC6009FORTALEZA`, expirationDate: '2030-01-01' })
+      if (m[2] === '/pixQrCode') {
+        const payload = `00020126580014BR.GOV.BCB.PIX0136${m[1]}5204000053039865802BR5907VIP LOC6009FORTALEZA`
+        const img = (await QRCode.toDataURL(payload, { margin: 1, width: 360 }).catch(() => `data:image/png;base64,${PNG}`)).split(',')[1]
+        return json({ encodedImage: img, payload, expirationDate: '2030-01-01' })
+      }
       if (m[2] === '/identificationField') return json({ identificationField: '23793.38128 60000.000003 00000.000400 1 999900000' + String(Math.round(pg.value * 100)).padStart(5, '0') })
       if (req.method === 'DELETE') { pg.status = 'DELETED'; return json({ deleted: true, id: pg.id }) }
       return json(pg)

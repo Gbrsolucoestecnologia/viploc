@@ -127,6 +127,8 @@ VITE_SUPABASE_URL=http://127.0.0.1:54321
 VITE_SUPABASE_ANON_KEY=<ANON_KEY do supabase status>
 ```
 
+Para entrar no painel local com dados de exemplo: `node scripts/dados-demo.mjs` (cria `admin@viploc.local` / `VipLoc2026` e, num banco vazio, 4 motos, 2 clientes e um contrato com pagamentos).
+
 Para usar a Edge Function localmente: `npx supabase functions serve`.
 
 Para testar o e-mail diário localmente: `npx supabase functions serve --env-file arquivo.env` (com `CRON_SECRET=...`) e
