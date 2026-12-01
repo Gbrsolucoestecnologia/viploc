@@ -49,6 +49,7 @@ export const STATUS_CONTRATO: Record<string, [string, Tom]> = {
   aprovado: ['Aprovado', 'info'],
   aguardando_assinatura: ['Aguardando assinatura', 'alerta'],
   ativo: ['Ativo', 'ok'],
+  suspenso: ['Suspenso', 'alerta'],
   encerrado: ['Encerrado', 'neutro'],
   quitado: ['Quitado', 'ouro'],
   rescindido: ['Rescindido', 'erro'],
@@ -83,3 +84,52 @@ export const ACESSORIOS: [string, string][] = [
   ['capacete', 'Capacete'], ['bau', 'Baú'], ['chave_reserva', 'Chave reserva'], ['suporte_celular', 'Suporte de celular'],
 ]
 export const APLICATIVOS = ['Uber', '99', 'iFood', 'Rappi', 'Loggi', 'Lalamove', 'inDrive', 'Outro']
+
+// ---------- Fase 2 ----------
+export const OS_TIPO: Record<string, string> = { preventiva: 'Preventiva', corretiva: 'Corretiva', sinistro: 'Sinistro' }
+export const OS_STATUS: Record<string, [string, Tom]> = {
+  agendada: ['Agendada', 'info'],
+  aberta: ['Em andamento', 'alerta'],
+  concluida: ['Concluída', 'ok'],
+  cancelada: ['Cancelada', 'neutro'],
+}
+export const SITUACAO_REVISAO: Record<string, [string, Tom]> = {
+  vencida: ['Vencida', 'erro'],
+  proxima: ['Próxima', 'alerta'],
+  ok: ['Em dia', 'ok'],
+}
+export const SITUACAO_GARANTIA: Record<string, [string, Tom]> = {
+  ativa: ['Ativa', 'ok'],
+  vencendo: ['Vence em 30 dias', 'alerta'],
+  acionada: ['Acionada', 'info'],
+  vencida: ['Vencida', 'neutro'],
+  encerrada: ['Encerrada', 'neutro'],
+  cancelada: ['Cancelada', 'neutro'],
+}
+export const STATUS_ACIONAMENTO: Record<string, [string, Tom]> = {
+  em_analise: ['Em análise', 'alerta'],
+  aprovado: ['Aprovado', 'info'],
+  negado: ['Negado', 'erro'],
+  resolvido: ['Resolvido', 'ok'],
+}
+export const COBERTURAS = ['Motor', 'Câmbio', 'Embreagem', 'Sistema elétrico', 'Suspensão', 'Freios']
+export const ESTADO_PATRIMONIO: Record<string, [string, Tom]> = {
+  novo: ['Novo', 'ok'],
+  bom: ['Bom', 'ok'],
+  regular: ['Regular', 'alerta'],
+  danificado: ['Danificado', 'erro'],
+  baixado: ['Baixado', 'neutro'],
+}
+export const MOV_PATRIMONIO: Record<string, string> = {
+  cadastro: 'Cadastro', emprestimo: 'Entregue ao cliente', devolucao: 'Devolvido', transferencia: 'Transferência',
+  estado: 'Mudança de estado', baixa: 'Baixa', nao_devolvido: 'Não devolvido',
+}
+export const STATUS_MULTA: Record<string, [string, Tom]> = {
+  pendente: ['Pendente', 'alerta'],
+  repassada: ['Repassada ao cliente', 'info'],
+  paga: ['Em contas a pagar', 'ok'],
+  cancelada: ['Cancelada', 'neutro'],
+}
+export const TIPO_ADITIVO: Record<string, string> = {
+  renegociacao: 'Renegociação', troca_moto: 'Troca de moto', suspensao: 'Suspensão', reativacao: 'Reativação',
+}
