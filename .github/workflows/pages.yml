@@ -1,6 +1,7 @@
-# Publica o site no GitHub Pages a cada push no main:
+# Publica o site no GitHub Pages a cada push no main (ou no branch padrão):
 # https://gbrsolucoestecnologia.github.io/viploc/
-# Antes, ative em Settings → Pages → Source: "GitHub Actions".
+# O site pronto vai para o branch "gh-pages". Configure uma vez:
+#   Settings → Pages → Source: "Deploy from a branch" → Branch: gh-pages / (root)
 # Para o painel funcionar, cadastre em Settings → Secrets and variables → Actions
 # os segredos VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY (sem eles, o site abre
 # com os dados de exemplo e o /admin mostra "Painel ainda não conectado").
@@ -8,27 +9,19 @@ name: Publicar no GitHub Pages
 
 on:
   push:
-    # main e o branch padrão atual do repositório (o Pages só publica do branch padrão)
     branches: [main, ccr-5afe015d-awrnex]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   publicar:
-    # O ambiente github-pages só aceita o branch padrão do repositório.
-    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,10 +35,14 @@ jobs:
           BASE_PATH: /${{ github.event.repository.name }}/
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-      # Rotas como /viploc/admin abrem direto (o GitHub Pages devolve o 404.html = o app).
+      # Links diretos (ex.: /viploc/admin) abrem o app pelo 404.html.
       - run: cp dist/index.html dist/404.html && touch dist/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-      - id: deploy
-        uses: actions/deploy-pages@v4
+      - name: Enviar para o branch gh-pages
+        run: |
+          cd dist
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Site publicado a partir de ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
