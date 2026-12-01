@@ -4,6 +4,7 @@ import { brl } from '../config'
 import { planos } from '../data/planos'
 import { useAcoes } from './acoes'
 import { fadeUp, inView, stagger } from './motion'
+import { CompramosFaixa } from './Compramos'
 import { SectionHeading } from './SectionHeading'
 
 export function Planos() {
@@ -22,7 +23,7 @@ export function Planos() {
               Planos <span className="gold-text pr-1">semanais</span>
             </>
           }
-          text="Escolha o plano que combina com a sua rotina. Valores e condições confirmados no atendimento."
+          text="Locação semanal com opção de compra. Sem consulta ao SPC e Serasa, aprovamos negativados."
         />
         <motion.div {...inView} variants={stagger(0.05, 0.12)} className="grid items-stretch gap-5 md:grid-cols-3">
           {planos.map((p) => {
@@ -47,6 +48,7 @@ export function Planos() {
                   {d && <span className="rounded-full bg-ink px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-gold">Mais procurado</span>}
                 </div>
                 <div>
+                  <p className="vl-apartir">A partir de</p>
                   <p className={`display text-[clamp(30px,3vw,40px)] not-italic leading-none whitespace-nowrap ${d ? '' : 'text-text'}`}>
                     {brl(p.precoSemanal)}
                     <span className={`ml-1 font-sans text-[15px] font-bold normal-case ${d ? 'text-ink/70' : 'text-muted'}`}>/semana</span>
@@ -79,6 +81,7 @@ export function Planos() {
             )
           })}
         </motion.div>
+        <CompramosFaixa />
       </div>
     </section>
   )

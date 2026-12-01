@@ -34,14 +34,17 @@
         "@type": "LocalBusiness",
         "name": "VIPLOC Motos",
         "description": "Locação semanal de motocicletas.",
-        "telephone": "+55 85 99116-7115",
-        "address": { "@type": "PostalAddress", "addressLocality": "Fortaleza", "addressRegion": "CE", "addressCountry": "BR" },
-        "sameAs": ["https://www.instagram.com/viploc2026/"]
+        "telephone": "+55 85 99271-8458",
+        "address": { "@type": "PostalAddress", "streetAddress": "Rua Oscar França, 3877", "addressLocality": "Fortaleza", "addressRegion": "CE", "addressCountry": "BR" },
+        "sameAs": ["https://www.instagram.com/viplocoficial/"]
       }
     </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- Atendente virtual (chat). Fica em public/chat/ e não depende do React. -->
+    <link rel="stylesheet" href="chat/viploc-chat.css" />
+    <script src="chat/viploc-chat.js" defer></script>
   </body>
 </html>

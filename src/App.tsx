@@ -3,6 +3,8 @@ import { useCallback, useMemo, useState } from 'react'
 import { AcoesContext, type Legal as QualLegal } from './components/acoes'
 import { AvisoDemo } from './components/AvisoDemo'
 import { ComoFunciona } from './components/ComoFunciona'
+import { Clientes } from './components/Clientes'
+import { Compramos } from './components/Compramos'
 import { Contato } from './components/Contato'
 import { Disponibilidade } from './components/Disponibilidade'
 import { Estrutura } from './components/Estrutura'
@@ -13,9 +15,12 @@ import { Hero } from './components/Hero'
 import { Intro } from './components/Intro'
 import { Legal } from './components/Legal'
 import { MotoDetalhes } from './components/MotoDetalhes'
+import { PonteChat } from './components/PonteChat'
 import { Planos } from './components/Planos'
+import { SemConsulta } from './components/SemConsulta'
 import { Sobre } from './components/Sobre'
 import { Solicitacao } from './components/Solicitacao'
+import { Venda } from './components/Venda'
 import { WhatsAppFloat } from './components/WhatsAppFloat'
 
 export default function App() {
@@ -44,8 +49,12 @@ export default function App() {
           <Frota />
           <Disponibilidade />
           <Planos />
+          <Compramos />
+          <SemConsulta />
+          <Venda />
           <ComoFunciona />
           <Sobre />
+          <Clientes />
           <Estrutura />
           <Contato />
         </main>
@@ -54,6 +63,7 @@ export default function App() {
         <MotoDetalhes motoId={motoAberta} onClose={fecharMoto} onAlugar={(id) => alugar({ motoId: id })} />
         <Solicitacao key={solicitacao.vez} open={solicitacao.aberta} onClose={fecharSolicitacao} inicial={solicitacao.pre} />
         <Legal qual={legal} onClose={fecharLegal} />
+        <PonteChat />
       </AcoesContext.Provider>
     </MotionConfig>
   )

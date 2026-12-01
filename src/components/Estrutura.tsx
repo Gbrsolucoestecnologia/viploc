@@ -109,6 +109,22 @@ export function Estrutura() {
               className="absolute inset-0 h-full w-full border-0 [filter:invert(0.92)_hue-rotate(180deg)_saturate(0.5)_brightness(0.9)]"
             />
           </motion.div>
+          <motion.div variants={fadeUp} id="como-chegar" className="card vl-video">
+            <div className="vl-video-texto">
+              <p className="eyebrow">Como chegar</p>
+              <h3 className="display vl-video-titulo">Veja o caminho até a loja</h3>
+              <p className="vl-video-desc">Assista ao vídeo com o trajeto até a VIPLOC e chegue sem erro.</p>
+            </div>
+            <video
+              src="video/como-chegar-hd.mp4"
+              poster="img/como-chegar-capa.webp"
+              controls
+              playsInline
+              preload="none"
+              className="vl-video-player"
+              aria-label="Vídeo: como chegar até a loja VIPLOC"
+            />
+          </motion.div>
         </motion.div>
       </div>
 

@@ -8,19 +8,19 @@
 export const config = {
   // Enquanto true, o site mostra a faixa "Conteúdo demonstrativo".
   // Mude para false quando motos, planos e valores forem os oficiais.
-  modoDemonstracao: true,
+  modoDemonstracao: false,
 
   nome: 'VIPLOC Motos',
-  whatsapp: '5585991167115', // 55 + DDD + número
-  whatsappExibicao: '(85) 99116-7115',
-  instagram: 'https://www.instagram.com/viploc2026/',
-  instagramUsuario: '@viploc2026',
+  whatsapp: '5585992718458', // 55 + DDD + número
+  whatsappExibicao: '(85) 99271-8458',
+  instagram: 'https://www.instagram.com/viplocoficial/',
+  instagramUsuario: '@viplocoficial',
 
-  endereco: '[Endereço da loja]',
+  endereco: 'Rua Oscar França, 3877',
   cidade: 'Fortaleza, CE',
   // Link do Google Maps da loja (opcional). Sem ele, a busca usa o endereço acima.
   mapaLink: '',
-  horarios: ['[Segunda a sexta: horário]', '[Sábado: horário]'],
+  horarios: ['Segunda a sexta, das 8h às 18h', 'Sábado, das 8h às 13h'],
 
   intro: { frase: 'Sua liberdade começa aqui.' },
   hero: {

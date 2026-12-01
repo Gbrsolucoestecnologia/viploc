@@ -178,7 +178,7 @@ export function Frota() {
                 <p className="line-clamp-2 text-[15px] leading-relaxed text-muted">{m.descricao}</p>
                 <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4">
                   <div>
-                    <p className="text-[12px] font-bold uppercase tracking-wider text-muted">Valor semanal</p>
+                    <p className="text-[12px] font-bold uppercase tracking-wider text-muted">Semanal, a partir de</p>
                     <p className="display mt-1 text-[24px] not-italic text-gold">{brl(m.precoSemanal)}</p>
                   </div>
                   <p className="text-right text-[12px] font-semibold text-muted">

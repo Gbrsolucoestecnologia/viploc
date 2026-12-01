@@ -3,8 +3,6 @@
 //  Fotos: salve em public/img/frota/ e liste em `fotos` (a primeira é a principal).
 //  Use só fotos reais da moto da frota.
 //
-//  ATENÇÃO: os itens abaixo são EXEMPLOS para demonstração.
-//  Substitua pelos modelos, quantidades e valores reais.
 // ============================================================
 
 export type Moto = {
@@ -26,48 +24,26 @@ export type Moto = {
 
 export const motos: Moto[] = [
   {
-    id: 'moto-1',
-    marca: '[Marca]',
-    modelo: '[Modelo 1]',
-    cilindrada: null,
-    descricao: '[Descrição da moto, informada pela VIPLOC.]',
-    caracteristicas: ['[Característica]', '[Característica]', '[Característica]'],
-    fotos: [],
-    precoSemanal: null,
-    unidades: { total: 4, disponiveis: 2, alugadas: 2, manutencao: 0 },
+    id: 'cg160-preta',
+    marca: 'Honda',
+    modelo: 'CG 160 Start Preta',
+    cilindrada: 160,
+    descricao: 'Honda CG 160 Start 0 km na cor preta, com opção de compra.',
+    caracteristicas: ['0 km', 'Partida elétrica', 'Cor preta'],
+    fotos: ['img/motos/cg160-start-preta.webp'],
+    precoSemanal: 400,
+    unidades: { total: 2, disponiveis: 2, alugadas: 0, manutencao: 0 },
   },
   {
-    id: 'moto-2',
-    marca: '[Marca]',
-    modelo: '[Modelo 2]',
-    cilindrada: null,
-    descricao: '[Descrição da moto, informada pela VIPLOC.]',
-    caracteristicas: ['[Característica]', '[Característica]', '[Característica]'],
-    fotos: [],
-    precoSemanal: null,
-    unidades: { total: 3, disponiveis: 1, alugadas: 1, manutencao: 1 },
-  },
-  {
-    id: 'moto-3',
-    marca: '[Marca]',
-    modelo: '[Modelo 3]',
-    cilindrada: null,
-    descricao: '[Descrição da moto, informada pela VIPLOC.]',
-    caracteristicas: ['[Característica]', '[Característica]', '[Característica]'],
-    fotos: [],
-    precoSemanal: null,
-    unidades: { total: 2, disponiveis: 0, alugadas: 2, manutencao: 0 },
-  },
-  {
-    id: 'moto-4',
-    marca: '[Marca]',
-    modelo: '[Modelo 4]',
-    cilindrada: null,
-    descricao: '[Descrição da moto, informada pela VIPLOC.]',
-    caracteristicas: ['[Característica]', '[Característica]', '[Característica]'],
-    fotos: [],
-    precoSemanal: null,
-    unidades: { total: 3, disponiveis: 3, alugadas: 0, manutencao: 0 },
+    id: 'cg160-vermelha',
+    marca: 'Honda',
+    modelo: 'CG 160 Start Vermelha',
+    cilindrada: 160,
+    descricao: 'Honda CG 160 Start 0 km na cor vermelha, com opção de compra.',
+    caracteristicas: ['0 km', 'Partida elétrica', 'Cor vermelha'],
+    fotos: ['img/motos/cg160-start-vermelha.webp'],
+    precoSemanal: 400,
+    unidades: { total: 2, disponiveis: 2, alugadas: 0, manutencao: 0 },
   },
 ]
 

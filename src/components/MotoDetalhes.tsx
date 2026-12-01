@@ -35,7 +35,7 @@ export function MotoDetalhes({ motoId, onClose, onAlugar }: Props) {
               </ul>
             )}
             <div className="rounded-2xl border border-line bg-panel p-4">
-              <p className="text-[12px] font-bold uppercase tracking-wider text-muted">Valor semanal</p>
+              <p className="text-[12px] font-bold uppercase tracking-wider text-muted">Semanal, a partir de</p>
               <p className="display mt-1 text-[30px] not-italic text-gold">{brl(m.precoSemanal)}</p>
               <p className="mt-3 text-[12px] font-bold uppercase tracking-wider text-muted">Planos aplicáveis</p>
               <ul className="mt-2 flex flex-col gap-1.5 text-[15px]">

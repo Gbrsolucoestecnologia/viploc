@@ -133,3 +133,156 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ============================================================
+   Seções e ajustes adicionados depois (planos, sem consulta, compramos,
+   venda, clientes, vídeo "como chegar" e ajustes de celular)
+   ============================================================ */
+#hero-titulo{color:#e3a82b}
+
+/* Ajustes para celular */
+html{-webkit-text-size-adjust:100%;overscroll-behavior-x:none}
+a,button{touch-action:manipulation}
+/* Selo de disponibilidade legível por cima da foto da moto */
+.absolute.top-3.left-3>span{background:rgba(5,5,5,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@media (max-width:639px){
+  section.py-20{padding-top:3.5rem;padding-bottom:3.5rem}
+  .text-\[12px\]{font-size:13px}
+  /* Números da frota: dois cartões lado a lado */
+  [class*="lg:grid-cols-[1.1fr_1fr_1fr]"]{grid-template-columns:1fr 1fr;gap:12px}
+  [class*="lg:grid-cols-[1.1fr_1fr_1fr]"]>:first-child,
+  [class*="lg:grid-cols-[1.1fr_1fr_1fr]"]>:last-child{grid-column:1/-1}
+  [class*="lg:grid-cols-[1.1fr_1fr_1fr]"]>.card:not(:last-child){padding:20px;min-height:0}
+  /* Galeria da loja: duas colunas, fachada em destaque */
+  [class*="md:grid-rows-[220px_220px]"]{grid-template-columns:1fr 1fr;gap:10px}
+  [class*="md:grid-rows-[220px_220px]"]>:first-child{grid-column:1/-1}
+  [class*="md:grid-rows-[220px_220px]"]>:not(:first-child){aspect-ratio:1/1;border-radius:20px}
+  [class*="md:grid-rows-[220px_220px]"]>:nth-child(even):last-child{grid-column:1/-1;aspect-ratio:2/1}
+  /* Espaço para o botão do WhatsApp não cobrir o fim da página */
+  footer{padding-bottom:96px}
+}
+
+
+/* Vídeo "Como chegar" */
+.vl-video{display:flex;flex-direction:column;gap:20px;padding:20px;align-items:center}
+.vl-video-texto{display:flex;flex-direction:column;gap:10px;align-self:stretch}
+.vl-video-titulo{font-size:26px;margin:0}
+.vl-video-desc{margin:0;color:var(--color-text-2,#d6d3cf);line-height:1.6}
+.vl-video-player{display:block;width:100%;max-width:340px;aspect-ratio:9/16;border-radius:20px;background:#050505;object-fit:cover;border:1px solid rgba(227,168,43,.3)}
+@media (min-width:1024px){
+  .vl-video{grid-column:1/-1;flex-direction:row;justify-content:center;gap:64px;padding:32px}
+  .vl-video-texto{align-self:center;max-width:420px}
+  .vl-video-titulo{font-size:40px}
+}
+
+
+/* Seção Clientes satisfeitos */
+.vl-clientes{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 12px;scrollbar-width:none}
+.vl-clientes::-webkit-scrollbar{display:none}
+.vl-cliente{flex:0 0 min(78vw,340px);margin:0;scroll-snap-align:center;border-radius:22px;overflow:hidden;border:1px solid rgba(227,168,43,.35);background:#050505;box-shadow:0 30px 70px -30px rgba(227,168,43,.35)}
+.vl-clientes{align-items:flex-start}.vl-cliente{aspect-ratio:9/16;display:flex;align-items:center;background:#0a0a0a}.vl-cliente img{display:block;width:100%;height:100%;object-fit:contain}
+@media (min-width:768px){
+  .vl-clientes{overflow:visible;margin:0;padding:0;justify-content:center;gap:28px}
+  .vl-cliente{flex:0 1 380px}
+}
+
+
+/* Planos: dois cards centralizados */
+#planos [class~="md:grid-cols-3"]{max-width:880px;width:100%;margin-inline:auto}
+@media (min-width:768px){#planos [class~="md:grid-cols-3"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vl-apartir{margin:0 0 6px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;opacity:.75}
+/* Faixa sem consulta SPC/Serasa */
+.vl-semconsulta-sec{padding:8px 0 56px}
+.vl-semconsulta{display:flex;flex-direction:column;gap:28px;padding:28px 22px;border-radius:28px;border:1px solid rgba(227,168,43,.35);background:radial-gradient(70% 90% at 100% 0%,rgba(227,168,43,.16),transparent 70%),linear-gradient(160deg,#18181b,#0b0b0c)}
+.vl-semconsulta-texto{display:flex;flex-direction:column;gap:12px}
+.vl-semconsulta-texto .eyebrow{margin:0}
+.vl-semconsulta-titulo{margin:0;font-size:clamp(28px,4vw,44px)}
+.vl-semconsulta-desc{margin:0;color:#d4d2cf;line-height:1.6;font-size:16px;max-width:520px}
+.vl-semconsulta-tags{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0;padding:0;list-style:none}
+.vl-semconsulta-tags li{padding:7px 14px;border-radius:999px;background:rgba(227,168,43,.14);color:#f6cc5c;font-size:13px;font-weight:800}
+.vl-semconsulta-logos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vl-selo{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.vl-selo-logo{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:96px;padding:14px;border-radius:20px;background:#fff;overflow:hidden}
+.vl-selo-logo img{max-width:100%;max-height:100%;object-fit:contain}
+.vl-selo-logo::after{content:"";position:absolute;left:8%;right:8%;top:50%;height:4px;border-radius:4px;background:#e11d48;transform:rotate(-14deg);box-shadow:0 0 0 2px #fff}
+.vl-selo figcaption{text-align:center;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#f87171}
+@media (min-width:1024px){
+  .vl-semconsulta{flex-direction:row;align-items:center;justify-content:space-between;gap:48px;padding:44px 48px}
+  .vl-semconsulta-logos{flex:0 0 440px;gap:20px}
+  .vl-selo-logo{height:120px}
+}
+
+
+/* Venda financiada */
+.vl-venda-sec{padding:0 0 56px}
+.vl-venda{display:flex;flex-direction:column;gap:22px;padding:28px 22px;border-radius:28px;background:linear-gradient(135deg,#f6cc5c,#e3a82b 55%,#b9801a);color:#050505;box-shadow:0 40px 90px -40px rgba(227,168,43,.7)}
+.vl-venda-texto{display:flex;flex-direction:column;gap:10px}
+.vl-venda-eyebrow{margin:0;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.16em;opacity:.75}
+.vl-venda-titulo{margin:0;font-size:clamp(28px,4vw,44px);color:#050505}
+.vl-venda-desc{margin:0;font-size:16px;line-height:1.6;color:rgba(5,5,5,.82);max-width:560px}
+.vl-venda-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 32px;border-radius:999px;background:#050505;color:#f6f5f3;font-family:var(--font-display);font-weight:900;font-size:15px;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;transition:transform .2s,background .2s;width:100%}
+.vl-venda-acao{flex-shrink:0}.vl-venda-btn{white-space:nowrap}.vl-venda-btn::after{content:"→";font-size:18px}
+.vl-venda-btn:hover{background:#18181b;transform:translateY(-2px)}
+@media (min-width:768px){.vl-venda-btn{width:auto}}
+@media (min-width:1024px){.vl-venda{flex-direction:row;align-items:center;justify-content:space-between;gap:48px;padding:44px 48px}}
+
+
+/* Compramos sua moto: destaque logo depois dos planos */
+.vl-cp-sec{position:relative;padding:8px 0 72px}
+.vl-cp{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:28px;padding:26px 20px;border-radius:32px;border:1px solid rgba(227,168,43,.55);background:radial-gradient(60% 70% at 100% 0%,rgba(79,209,197,.22),transparent 70%),radial-gradient(70% 80% at 0% 100%,rgba(227,168,43,.28),transparent 70%),linear-gradient(150deg,#1b1b1f,#0a0a0b 70%);box-shadow:0 50px 120px -50px rgba(227,168,43,.65),inset 0 1px 0 rgba(255,255,255,.06)}
+.vl-cp::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 18px);pointer-events:none}
+.vl-cp-topo{position:relative;display:flex;flex-direction:column;gap:28px}
+.vl-cp-texto{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.vl-cp-selo{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:#e3a82b;color:#050505;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.14em}
+.vl-cp-selo::before{content:"";width:8px;height:8px;border-radius:999px;background:#050505;animation:vl-cp-pulso 1.6s ease-in-out infinite}
+@keyframes vl-cp-pulso{50%{opacity:.25}}
+.vl-cp-titulo{margin:0;font-size:clamp(34px,9.4vw,92px);line-height:.92;color:#f6f5f3}
+.vl-cp-ouro{display:block;background:linear-gradient(100deg,#f6cc5c,#e3a82b 55%,#b9801a);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.1em}
+.vl-cp-desc{margin:0;max-width:480px;color:#d4d2cf;font-size:17px;line-height:1.6}
+.vl-cp-desc strong{color:#4fd1c5;font-weight:900}
+.vl-cp-check{display:flex;flex-direction:column;gap:10px;margin:4px 0 0;padding:0;list-style:none}
+.vl-cp-check li{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:#f6f5f3}
+.vl-cp-check li::before{content:"✓";flex:0 0 24px;height:24px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:rgba(227,168,43,.18);color:#f6cc5c;font-size:13px;font-weight:900}
+.vl-cp-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;margin-top:10px;padding:0 30px;border-radius:999px;background:linear-gradient(135deg,#f6cc5c,#e3a82b 60%,#c98d1c);color:#050505;font-family:var(--font-display);font-weight:900;font-size:clamp(14px,3.8vw,16px);text-transform:uppercase;letter-spacing:.04em;text-decoration:none;text-align:center;box-shadow:0 20px 40px -16px rgba(227,168,43,.8);transition:transform .2s,box-shadow .2s}
+.vl-cp-btn::after{content:"→";font-size:20px}
+.vl-cp-btn:hover{transform:translateY(-3px);box-shadow:0 26px 50px -16px rgba(227,168,43,.95)}
+.vl-cp-visual{position:relative;border-radius:26px;overflow:visible}
+.vl-cp-visual img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 45%;border-radius:26px;border:1px solid rgba(227,168,43,.4);box-shadow:0 40px 80px -40px rgba(0,0,0,.9)}
+.vl-cp-tag{position:absolute;top:14px;left:14px;padding:8px 14px;border-radius:999px;background:rgba(5,5,5,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#f6cc5c;font-size:13px;font-weight:800;border:1px solid rgba(227,168,43,.4)}
+.vl-cp-pix{position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:rgba(8,20,19,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(79,209,197,.55);box-shadow:0 20px 50px -20px rgba(79,209,197,.6)}
+.vl-cp-pix-sigla{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#5eead4,#32bcad);color:#04211e;font-family:var(--font-display);font-weight:900;font-size:18px;letter-spacing:.04em}
+.vl-cp-pix-txt{display:flex;flex-direction:column;gap:2px}
+.vl-cp-pix-txt strong{font-size:18px;font-weight:900;color:#5eead4}
+.vl-cp-pix-txt span{font-size:14px;color:#cdeae6}
+.vl-cp-passos{position:relative;display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.vl-cp-passo{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:22px;background:rgba(255,255,255,.035);border:1px solid #2a2a2f}
+.vl-cp-passo h3{margin:0 0 4px;font-size:17px;font-weight:800;color:#f6f5f3}
+.vl-cp-passo p{margin:0;color:#a3a09c;font-size:14px;line-height:1.5}
+.vl-cp-num{flex:0 0 40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:#e3a82b;color:#050505;font-family:var(--font-display);font-weight:900;font-size:18px}
+.vl-cp-passo-pix{border-color:rgba(79,209,197,.55);background:rgba(79,209,197,.08)}
+.vl-cp-passo-pix .vl-cp-num{background:#5eead4}
+.vl-cp-passo-pix h3{color:#5eead4}
+@media (min-width:768px){
+  .vl-cp-btn{width:auto}
+  .vl-cp-passos{grid-template-columns:repeat(3,1fr)}
+}
+@media (min-width:1024px){
+  .vl-cp{padding:52px 56px;gap:40px}
+  .vl-cp-topo{flex-direction:row;align-items:center;gap:56px}
+  .vl-cp-texto{flex:1 1 0;min-width:0}
+  .vl-cp-titulo{font-size:clamp(52px,5.6vw,84px)}
+  .vl-cp-visual{flex:0 0 min(400px,38%)}
+  .vl-cp-visual img{aspect-ratio:4/4.6}
+}
+@media (prefers-reduced-motion:reduce){.vl-cp-selo::before{animation:none}.vl-cp-btn{transition:none}}
+
+/* Faixa dentro dos planos */
+.vl-cp-faixa{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:14px 16px;max-width:880px;width:100%;margin:6px auto 0;padding:16px 18px;border-radius:24px;border:1.5px dashed rgba(94,234,212,.6);background:linear-gradient(120deg,rgba(94,234,212,.12),rgba(227,168,43,.1));color:#f6f5f3;text-decoration:none;transition:transform .2s,border-color .2s}
+.vl-cp-faixa:hover{transform:translateY(-3px);border-color:#5eead4}
+.vl-cp-faixa-icone{flex:0 0 52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#5eead4,#32bcad);color:#04211e;font-family:var(--font-display);font-weight:900;font-size:16px}
+.vl-cp-faixa-texto{flex:1 1 200px;display:flex;flex-direction:column;gap:2px}
+.vl-cp-faixa-texto strong{font-family:var(--font-display);font-size:clamp(17px,4.6vw,20px);font-weight:900;text-transform:uppercase;letter-spacing:.01em;color:#f6cc5c}
+.vl-cp-faixa-texto span{font-size:15px;color:#d4d2cf}
+.vl-cp-faixa-btn{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;background:#5eead4;color:#04211e;font-weight:900;font-size:14px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.vl-cp-faixa-btn::after{content:"→"}
+@media (min-width:640px){.vl-cp-faixa{padding:18px 22px}.vl-cp-faixa-btn{flex:0 0 auto}}

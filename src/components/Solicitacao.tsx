@@ -101,7 +101,7 @@ export function Solicitacao({ open, onClose, inicial }: Props) {
       'DADOS DA LOCAÇÃO:',
       `Motocicleta: ${nomeMoto(moto)}`,
       `Plano escolhido: ${plano.nome}`,
-      `Valor semanal: ${brl(plano.precoSemanal)}`,
+      `Valor semanal: a partir de ${brl(plano.precoSemanal)}`,
       `Retirada: ${formatarData(retirada)}`,
       `Devolução: ${formatarData(devolucao)} (${diasEntre(retirada, devolucao)} dias)`,
       `Número da solicitação: ${protocolo}`,

@@ -2,8 +2,6 @@
 //  Planos de locação semanal.
 //  `motos`: ids das motos em que o plano vale (vazio = todas).
 //
-//  ATENÇÃO: planos de EXEMPLO. Não publique valores ou condições
-//  que a VIPLOC não tenha definido.
 // ============================================================
 
 export type Plano = {
@@ -21,37 +19,27 @@ export type Plano = {
 
 export const planos: Plano[] = [
   {
-    id: 'plano-1',
-    nome: '[Plano 1]',
-    categoria: '[Categoria ou modelos]',
-    precoSemanal: null,
-    duracao: '[Duração]',
-    condicoes: ['[Condição]', '[Condição]'],
-    beneficios: ['[Benefício]', '[Benefício]'],
-    infoAdicional: '[Informação adicional]',
-    motos: [],
+    id: 'plano-seminova',
+    nome: 'Semi-nova',
+    categoria: 'Motos semi-novas, como a Honda Bros',
+    precoSemanal: 350,
+    duracao: 'Pagamento semanal',
+    condicoes: ['Caução de R$ 800,00', 'Parcelamento em até 12x no cartão de crédito'],
+    beneficios: ['Opção de compra da moto', 'Sem consulta ao SPC e Serasa', 'Aprovamos negativados'],
+    infoAdicional: 'Disponibilidade de semi-novas confirmada no atendimento.',
+    // Ainda não há semi-nova na frota; quando houver, liste aqui o id dela.
+    motos: ['seminovas'],
   },
   {
-    id: 'plano-2',
-    nome: '[Plano 2]',
-    categoria: '[Categoria ou modelos]',
-    precoSemanal: null,
-    duracao: '[Duração]',
-    condicoes: ['[Condição]', '[Condição]'],
-    beneficios: ['[Benefício]', '[Benefício]', '[Benefício]'],
-    infoAdicional: '[Informação adicional]',
+    id: 'plano-0km',
+    nome: 'Nova 0 km',
+    categoria: 'Motos 0 km, como a Honda CG 160 Start',
+    precoSemanal: 400,
+    duracao: 'Pagamento semanal',
+    condicoes: ['Caução de R$ 1.000,00', 'Parcelamento em até 12x no cartão de crédito'],
+    beneficios: ['Opção de compra da moto', 'Sem consulta ao SPC e Serasa', 'Aprovamos negativados'],
+    infoAdicional: 'Valores e condições confirmados no atendimento.',
     destaque: true,
-    motos: [],
-  },
-  {
-    id: 'plano-3',
-    nome: '[Plano 3]',
-    categoria: '[Categoria ou modelos]',
-    precoSemanal: null,
-    duracao: '[Duração]',
-    condicoes: ['[Condição]', '[Condição]'],
-    beneficios: ['[Benefício]', '[Benefício]'],
-    infoAdicional: '[Informação adicional]',
     motos: [],
   },
 ]
