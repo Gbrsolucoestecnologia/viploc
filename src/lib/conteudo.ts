@@ -41,7 +41,10 @@ function aplicar(d: Publico) {
   if (typeof c.intro_ativa === 'boolean') conteudo.introAtiva = c.intro_ativa
   if (c.hero?.titulo?.trim()) config.hero.titulo = c.hero.titulo.trim()
   if (c.hero?.subtitulo?.trim()) config.hero.subtitulo = c.hero.subtitulo.trim()
-  if (c.hero?.imagem) config.hero.imagem = urlMidia(c.hero.imagem)
+  if (c.hero?.imagem) {
+    config.hero.imagem = urlMidia(c.hero.imagem)
+    config.hero.imagemCelular = ''
+  }
   config.hero.video = c.hero?.video ? urlMidia(c.hero.video) : ''
   const k = c.contatos ?? {}
   if (k.whatsapp) config.whatsapp = k.whatsapp

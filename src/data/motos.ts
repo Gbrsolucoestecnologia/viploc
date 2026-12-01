@@ -49,3 +49,14 @@ export const motos: Moto[] = [
 
 export const nomeMoto = (m: Moto) => `${m.marca} ${m.modelo}${m.cilindrada ? ` ${m.cilindrada}cc` : ''}`
 export const disponivel = (m: Moto) => m.unidades.disponiveis > 0
+
+// Fotos e vídeos reais da frota (seção "Nossa frota" → Fotos e vídeos).
+// Fotos em public/img/frota/ e vídeos em public/video/frota/ (com uma capa .webp).
+export type MidiaFrota = { tipo: 'foto' | 'video'; src: string; capa?: string; legenda: string; vertical?: boolean }
+export const midiasFrota: MidiaFrota[] = [
+  { tipo: 'video', src: '/video/frota/frota-1.mp4', capa: '/img/frota/frota-1-capa.webp', legenda: 'CG 160 Start de perto' },
+  { tipo: 'video', src: '/video/frota/frota-2.mp4', capa: '/img/frota/frota-2-capa.webp', legenda: 'CG 160 Start de frente', vertical: true },
+  { tipo: 'video', src: '/video/frota/frota-3.mp4', capa: '/img/frota/frota-3-capa.webp', legenda: 'Motos 0 km na loja', vertical: true },
+  { tipo: 'video', src: '/video/frota/frota-4.mp4', capa: '/img/frota/frota-4-capa.webp', legenda: 'Frota pronta para alugar', vertical: true },
+  { tipo: 'video', src: '/video/frota/frota-5.mp4', capa: '/img/frota/frota-5-capa.webp', legenda: 'Detalhes da CG 160 Start', vertical: true },
+]

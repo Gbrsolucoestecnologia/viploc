@@ -26,20 +26,23 @@ export function Hero() {
         {config.hero.video ? (
           <video src={config.hero.video} poster={config.hero.imagem} autoPlay muted loop playsInline className="h-full w-full object-cover object-[60%_55%]" />
         ) : (
-          <motion.img
-            src={config.hero.imagem}
-            alt=""
-            className="h-full w-full object-cover object-[60%_55%]"
-            initial={{ scale: 1.15 }}
-            animate={{ scale: 1.04 }}
-            transition={{ duration: 2.4, ease: [0.2, 0.7, 0.2, 1] }}
-          />
+          <picture>
+            {config.hero.imagemCelular && <source media="(max-width: 767px)" srcSet={config.hero.imagemCelular} />}
+            <motion.img
+              src={config.hero.imagem}
+              alt=""
+              className="h-full w-full object-cover object-[60%_55%] max-md:object-[50%_30%]"
+              initial={{ scale: 1.15 }}
+              animate={{ scale: 1.04 }}
+              transition={{ duration: 2.4, ease: [0.2, 0.7, 0.2, 1] }}
+            />
+          </picture>
         )}
       </motion.div>
       {/* iluminação cinematográfica */}
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-ink via-ink/75 to-ink/10" />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-ink via-ink/70 to-transparent max-md:via-ink/55" />
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night via-transparent to-ink/60" />
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-ink via-ink/70 to-transparent" />
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[32%] bg-gradient-to-b from-ink via-ink/60 to-transparent" />
       <motion.div
         aria-hidden="true"
         className="absolute -right-40 top-1/4 size-[620px] rounded-full bg-gold/20 blur-[120px]"

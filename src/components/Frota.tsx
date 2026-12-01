@@ -6,6 +6,7 @@ import { disponivel, motos } from '../data/motos'
 import { planosDaMoto } from '../data/planos'
 import { useAcoes } from './acoes'
 import { fadeUp, inView, stagger } from './motion'
+import { GaleriaFrota } from './GaleriaFrota'
 import { MotoFoto } from './MotoFoto'
 import { SectionHeading } from './SectionHeading'
 import { StatusMoto } from './StatusMoto'
@@ -203,6 +204,7 @@ export function Frota() {
           )
         })}
       </motion.div>
+      <GaleriaFrota />
     </section>
   )
 }

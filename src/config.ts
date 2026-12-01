@@ -27,6 +27,8 @@ export const config = {
     titulo: 'Sua próxima moto está aqui.',
     subtitulo: 'Alugue sua moto por semana, tenha mais liberdade para trabalhar e conte com a praticidade que você precisa.',
     imagem: '/img/fachada-loja.webp',
+    // No celular (tela em pé), a foto inteira da fachada; some se o painel trocar o banner.
+    imagemCelular: '/img/fachada-loja-vertical.webp' as string,
     video: '',
   },
   sobre: {
@@ -40,7 +42,7 @@ export const config = {
   },
   // Fotos da estrutura. Sem `foto`, aparece o espaço reservado.
   estrutura: [
-    { titulo: 'Fachada', foto: '/img/fachada-loja.webp', alt: 'Fachada da loja VIPLOC Motos à noite, com a logomarca iluminada' },
+    { titulo: 'Fachada', foto: '/img/fachada-loja-galeria.webp', alt: 'Fachada da loja VIP LOC Locação de Motos, com a placa "Alugo, financio, troco, vendo" e motos estacionadas na calçada' },
     { titulo: 'Interior da loja', alt: 'Interior da loja VIPLOC Motos' },
     { titulo: 'Espaço de atendimento', alt: 'Espaço de atendimento da VIPLOC Motos' },
     { titulo: 'Área de retirada', alt: 'Área de retirada das motocicletas' },
