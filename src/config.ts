@@ -15,6 +15,8 @@ export const config = {
   whatsappExibicao: '(85) 99271-8458',
   instagram: 'https://www.instagram.com/viplocoficial/',
   instagramUsuario: '@viplocoficial',
+  // Página da loja na OLX (anúncios de motos à venda). Vazio = botão mostra "em breve".
+  olx: '' as string,
 
   endereco: 'Rua Oscar França, 3877',
   cidade: 'Fortaleza, CE',

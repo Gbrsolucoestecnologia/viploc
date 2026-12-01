@@ -21,6 +21,7 @@ import { SemConsulta } from './components/SemConsulta'
 import { Sobre } from './components/Sobre'
 import { Solicitacao } from './components/Solicitacao'
 import { Venda } from './components/Venda'
+import { Olx } from './components/Olx'
 import { WhatsAppFloat } from './components/WhatsAppFloat'
 import { carregarConteudo, conteudo } from './lib/conteudo'
 
@@ -63,6 +64,7 @@ export default function App() {
           <Compramos />
           <SemConsulta />
           <Venda />
+          <Olx />
           <ComoFunciona />
           <Sobre />
           <Clientes />
