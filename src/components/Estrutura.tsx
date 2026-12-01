@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Camera, Clock, MapPin, Navigation } from 'lucide-react'
-import { useState } from 'react'
-import { comoChegarLink, config, mapaEmbedLink } from '../config'
+import { Camera, Clock, ExternalLink, MapPin, Navigation } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { comoChegarLink, config, mapaAbrirLink, mapaEmbedLink } from '../config'
 import { Modal } from './Modal'
 import { fadeUp, inView, stagger } from './motion'
 import { SectionHeading } from './SectionHeading'
@@ -97,17 +97,7 @@ export function Estrutura() {
             </a>
           </motion.div>
           <motion.div variants={fadeUp} className="relative min-h-[340px] overflow-hidden rounded-[26px] border border-line bg-panel">
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-muted" aria-hidden="true">
-              <MapPin size={34} className="text-gold" />
-              <span className="text-sm font-semibold">Mapa da loja</span>
-            </div>
-            <iframe
-              title={`Mapa: VIPLOC Motos — ${config.endereco}, ${config.cidade}`}
-              src={mapaEmbedLink}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="absolute inset-0 h-full w-full border-0 [filter:invert(0.92)_hue-rotate(180deg)_saturate(0.5)_brightness(0.9)]"
-            />
+            <MapaLoja />
           </motion.div>
           <motion.div variants={fadeUp} id="como-chegar" className="card vl-video">
             <div className="vl-video-texto">
@@ -139,5 +129,62 @@ export function Estrutura() {
         </AnimatePresence>
       </Modal>
     </section>
+  )
+}
+
+// Mapa do Google da loja. Enquanto carrega (ou se o navegador bloquear o mapa
+// incorporado), aparece um cartão com o endereço e o botão para abrir no Google Maps.
+function MapaLoja() {
+  const [carregou, setCarregou] = useState(false)
+  const [bloqueado, setBloqueado] = useState(false)
+
+  useEffect(() => {
+    const aoBloquear = (e: SecurityPolicyViolationEvent) => {
+      if (/google\./.test(e.blockedURI)) setBloqueado(true)
+    }
+    document.addEventListener('securitypolicyviolation', aoBloquear)
+    return () => document.removeEventListener('securitypolicyviolation', aoBloquear)
+  }, [])
+
+  const endereco = `${config.endereco}, ${config.cidade}`
+  return (
+    <>
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
+        <svg aria-hidden="true" className="absolute inset-0 h-full w-full opacity-[0.18]" preserveAspectRatio="xMidYMid slice" viewBox="0 0 600 400">
+          <g fill="none" stroke="currentColor" className="text-text-2" strokeLinecap="round">
+            <path d="M-20 120 L620 80" strokeWidth="14" />
+            <path d="M-20 300 L620 330" strokeWidth="10" />
+            <path d="M180 -20 L230 420" strokeWidth="12" />
+            <path d="M430 -20 L400 420" strokeWidth="8" />
+            <path d="M-20 210 C150 190 300 240 620 200" strokeWidth="5" />
+            <path d="M80 -20 L120 420 M520 -20 L560 420 M-20 30 L620 10 M-20 380 L620 370" strokeWidth="3" />
+          </g>
+        </svg>
+        <span className="relative flex size-16 items-center justify-center">
+          <span className="absolute inset-0 animate-ping rounded-full bg-gold/25" />
+          <span className="relative flex size-14 items-center justify-center rounded-full bg-gold text-ink shadow-lg shadow-gold/30">
+            <MapPin size={26} />
+          </span>
+        </span>
+        <div className="relative">
+          <p className="font-display text-lg font-extrabold">VIPLOC Motos</p>
+          <p className="text-text-2">{endereco}</p>
+        </div>
+        <a href={mapaAbrirLink} target="_blank" rel="noopener" className="btn-ghost relative min-h-12 px-5 text-[13px]">
+          <ExternalLink size={17} /> Abrir no Google Maps
+        </a>
+      </div>
+      {!bloqueado && (
+        <iframe
+          title={`Mapa: VIPLOC Motos — ${endereco}`}
+          src={mapaEmbedLink}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          allowFullScreen
+          onLoad={() => setCarregou(true)}
+          className={`absolute inset-0 h-full w-full border-0 transition-opacity duration-500 [filter:invert(0.92)_hue-rotate(180deg)_saturate(0.5)_brightness(0.9)] ${carregou ? 'opacity-100' : 'opacity-0'}`}
+        />
+      )}
+    </>
   )
 }

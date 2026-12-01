@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { BadgeCheck, ExternalLink, Handshake, Store } from 'lucide-react'
+import { BadgeCheck, CalendarDays, ExternalLink, Handshake, MapPin, Store } from 'lucide-react'
 import { config, whatsappLink } from '../config'
 import { fadeUp, inView, stagger } from './motion'
 
@@ -34,7 +34,38 @@ export function Olx() {
             </a>
           </div>
         </motion.div>
-        <motion.ul variants={fadeUp} className="grid gap-3">
+        <motion.div variants={fadeUp} className="flex flex-col gap-3">
+        <a
+          href={config.olx || undefined}
+          target="_blank"
+          rel="noopener"
+          aria-label="Perfil da Viploc na OLX: conta verificada, na OLX desde novembro de 2026, Granja Lisboa, Fortaleza - CE"
+          className="glint card group relative flex flex-col gap-5 overflow-hidden p-6 transition hover:border-gold/50 sm:flex-row sm:items-center sm:gap-6"
+        >
+          <span aria-hidden="true" className="pointer-events-none absolute -top-20 -right-16 size-56 rounded-full bg-gold/10 blur-3xl" />
+          <span className="relative mx-auto shrink-0 sm:mx-0">
+            <span className="block rounded-full bg-[conic-gradient(from_200deg,#f6cc5c,#e3a82b,#8a5a12,#f6cc5c)] p-[3px] shadow-xl shadow-gold/20">
+              <span className="flex size-28 items-center justify-center rounded-full bg-black ring-2 ring-black">
+                <img src="/img/logo-viploc-600.webp" alt="" width="600" height="227" className="w-[84%] object-contain" />
+              </span>
+            </span>
+            <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gold px-3 py-0.5 text-[12px] font-extrabold text-ink shadow">Conta nova</span>
+          </span>
+          <span className="relative flex flex-col gap-3 text-center sm:text-left">
+            <span>
+              <span className="flex items-center justify-center gap-1.5 text-[13px] text-muted sm:justify-start">
+                Conta verificada <BadgeCheck size={17} className="fill-sky-500 text-panel" />
+              </span>
+              <span className="block font-display text-[28px] leading-tight font-extrabold">Viploc</span>
+              <span className="text-[14px] text-muted">Perfil oficial da loja na OLX</span>
+            </span>
+            <span className="flex flex-col gap-1.5 text-[15px] text-text-2">
+              <span className="flex items-center justify-center gap-2 sm:justify-start"><CalendarDays size={17} className="text-gold" /> Na OLX desde novembro de 2026</span>
+              <span className="flex items-center justify-center gap-2 sm:justify-start"><MapPin size={17} className="text-gold" /> Granja Lisboa, Fortaleza - CE</span>
+            </span>
+          </span>
+        </a>
+        <motion.ul className="grid gap-3">
           {pontos.map(({ icone: Icone, titulo, texto }) => (
             <li key={titulo} className="card flex items-start gap-4 p-5">
               <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gold/12 text-gold">
@@ -47,6 +78,7 @@ export function Olx() {
             </li>
           ))}
         </motion.ul>
+        </motion.div>
       </motion.div>
     </section>
   )

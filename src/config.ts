@@ -59,10 +59,12 @@ export const whatsappLink = (mensagem?: string) =>
 // Links do mapa. São recalculados quando o painel muda o endereço (atualizarLinks).
 export let comoChegarLink = ''
 export let mapaEmbedLink = ''
+export let mapaAbrirLink = ''
 export function atualizarLinks() {
   const destino = encodeURIComponent(`${config.endereco}, ${config.cidade}`)
   comoChegarLink = config.mapaLink || `https://www.google.com/maps/dir/?api=1&destination=${destino}`
-  mapaEmbedLink = `https://maps.google.com/maps?q=${destino}&z=16&output=embed`
+  mapaEmbedLink = `https://www.google.com/maps?q=${destino}&z=16&hl=pt-BR&output=embed`
+  mapaAbrirLink = config.mapaLink || `https://www.google.com/maps/search/?api=1&query=${destino}`
 }
 atualizarLinks()
 
