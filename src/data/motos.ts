@@ -54,9 +54,14 @@ export const disponivel = (m: Moto) => m.unidades.disponiveis > 0
 // Fotos em public/img/frota/ e vídeos em public/video/frota/ (com uma capa .webp).
 export type MidiaFrota = { tipo: 'foto' | 'video'; src: string; capa?: string; legenda: string; vertical?: boolean }
 export const midiasFrota: MidiaFrota[] = [
+  { tipo: 'foto', src: '/img/frota/foto-1.webp', capa: '/img/frota/foto-1-mini.webp', legenda: 'CG 160 Start vermelha' },
   { tipo: 'video', src: '/video/frota/frota-1.mp4', capa: '/img/frota/frota-1-capa.webp', legenda: 'CG 160 Start de perto' },
+  { tipo: 'foto', src: '/img/frota/foto-2.webp', capa: '/img/frota/foto-2-mini.webp', legenda: 'CG 160 Start preta' },
   { tipo: 'video', src: '/video/frota/frota-2.mp4', capa: '/img/frota/frota-2-capa.webp', legenda: 'CG 160 Start de frente', vertical: true },
+  { tipo: 'foto', src: '/img/frota/foto-3.webp', capa: '/img/frota/foto-3-mini.webp', legenda: 'CG 160 Start preta de frente' },
   { tipo: 'video', src: '/video/frota/frota-3.mp4', capa: '/img/frota/frota-3-capa.webp', legenda: 'Motos 0 km na loja', vertical: true },
+  { tipo: 'foto', src: '/img/frota/foto-4.webp', capa: '/img/frota/foto-4-mini.webp', legenda: 'CG 160 Start vermelha de frente' },
   { tipo: 'video', src: '/video/frota/frota-4.mp4', capa: '/img/frota/frota-4-capa.webp', legenda: 'Frota pronta para alugar', vertical: true },
+  { tipo: 'foto', src: '/img/frota/foto-5.webp', capa: '/img/frota/foto-5-mini.webp', legenda: 'Pronta para rodar' },
   { tipo: 'video', src: '/video/frota/frota-5.mp4', capa: '/img/frota/frota-5-capa.webp', legenda: 'Detalhes da CG 160 Start', vertical: true },
 ]

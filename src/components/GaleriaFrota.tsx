@@ -26,7 +26,7 @@ export function GaleriaFrota() {
               aria-label={`${m.tipo === 'video' ? 'Assistir ao vídeo' : 'Ampliar foto'}: ${m.legenda}`}
               className="glint group relative block aspect-[9/14] w-full overflow-hidden rounded-[22px] border border-line bg-panel text-left"
             >
-              <img src={m.capa ?? m.src} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+              <img src={m.capa ?? m.src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
               <span className="absolute inset-0 bg-gradient-to-t from-night/90 via-transparent to-transparent" />
               <span className="absolute left-1/2 top-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-gold/90 text-night shadow-[0_10px_30px_-8px_rgba(227,168,43,.7)] transition group-hover:scale-110">
                 {m.tipo === 'video' ? <Play size={22} className="translate-x-0.5" fill="currentColor" /> : <Camera size={22} />}
@@ -40,7 +40,7 @@ export function GaleriaFrota() {
         {aberta && (
           <figure className="flex flex-col gap-3">
             {aberta.tipo === 'video' ? (
-              <video src={aberta.src} poster={aberta.capa} controls autoPlay playsInline className="max-h-[75vh] w-full rounded-2xl bg-black object-contain" />
+              <video src={aberta.src} poster={aberta.capa} controls autoPlay muted playsInline className="max-h-[75vh] w-full rounded-2xl bg-black object-contain" />
             ) : (
               <img src={aberta.src} alt={aberta.legenda} className="max-h-[75vh] w-full rounded-2xl object-contain" />
             )}
