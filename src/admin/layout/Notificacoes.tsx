@@ -43,7 +43,7 @@ export function Notificacoes() {
   }
 
   return (
-    <div ref={caixa} className="relative">
+    <div ref={caixa} className="relative" data-tour="notificacoes">
       <button
         type="button"
         onClick={() => setAberto((a) => !a)}
@@ -59,7 +59,7 @@ export function Notificacoes() {
         )}
       </button>
       {aberto && (
-        <div className="absolute right-0 z-50 mt-2 w-[min(92vw,380px)] overflow-hidden rounded-2xl border border-borda-2 bg-painel shadow-2xl">
+        <div className="fixed inset-x-3 top-[72px] z-50 sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-[380px] overflow-hidden rounded-2xl border border-borda-2 bg-painel shadow-2xl">
           <div className="flex items-center justify-between border-b border-borda px-4 py-3">
             <span className="font-titulo font-bold">Notificações</span>
             <button type="button" onClick={() => marcar(naoLidas.map((n) => n.id))} className="flex min-h-9 items-center gap-1 text-[13px] text-ouro hover:underline">

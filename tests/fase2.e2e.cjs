@@ -61,6 +61,10 @@ const iso = (n) => { const d = new Date(Date.now() + n * 86400000); return d.toI
   await p.fill('input[type=password]', 'Teste12345');
   await p.click('button:has-text("Entrar")');
   await p.waitForURL(`${BASE}/admin`);
+  // Primeiro acesso abre o tutorial do painel: pula (fica registrado no cadastro).
+  if (await p.locator('#tutorial-titulo').waitFor({ timeout: 4000 }).then(() => true, () => false)) {
+    await Promise.all([p.waitForResponse((r) => r.url().includes('tutorial_concluido')), p.click('[aria-label="Pular o tutorial"]')]);
+  }
 
   // ---------- OS de avaria pela ficha da moto ----------
   await p.goto(`${BASE}/admin/frota/${moto.id}`);

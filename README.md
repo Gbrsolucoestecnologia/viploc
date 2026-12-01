@@ -227,6 +227,7 @@ As permissões por módulo (ver/criar/editar/excluir) são editáveis em **Confi
 - [x] Site: textos e banner (imagem ou vídeo), contatos, horários, SEO, intro liga/desliga, galeria de fotos e vídeos (arrastar e soltar, ordenar, legenda, ativar), vitrine sincronizada com a frota, **Pré-visualizar** e **Publicar**
 - [x] Cobrança no WhatsApp em 1 clique, com mensagens editáveis
 - [x] Busca global (Ctrl+K), central de notificações, tabelas com busca, filtros, ordenação, paginação no servidor e exportação para Excel e PDF
+- [x] Tutorial guiado no primeiro acesso de cada usuário (passo a passo por todo o painel, respeitando o perfil; registrado em `profiles.tutorial_visto_em`) e botão de dicas (lâmpada) com dicas de uso por tela e "Rever o tutorial"
 - [x] Configurações: empresa, regras financeiras, mensagens, modelos de documento, categorias, usuários, permissões, minha conta (senha e 2FA), auditoria geral e exportação completa dos dados
 
 ## Fase 2 — o que foi feito

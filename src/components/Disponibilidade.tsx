@@ -14,7 +14,7 @@ export function Disponibilidade() {
   const modelosDisp = motos.filter(disponivel).length
 
   return (
-    <section aria-labelledby="disp-titulo" className="border-y border-line bg-graphite py-20 lg:py-28">
+    <section id="disponibilidade" aria-labelledby="disp-titulo" className="border-y border-line bg-graphite py-20 lg:py-28">
       <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 sm:px-6">
         <SectionHeading
           id="disp-titulo"

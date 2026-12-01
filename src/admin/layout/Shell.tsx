@@ -5,7 +5,9 @@ import { useAuth } from '../lib/auth'
 import { PERFIS } from '../lib/tipos'
 import { BuscaGlobal } from './Busca'
 import { MENU } from './menu'
+import { Dicas } from './Dicas'
 import { Notificacoes } from './Notificacoes'
+import { Tutorial } from '../ui/Tutorial'
 
 export function Shell() {
   const { perfil, pode, sair } = useAuth()
@@ -32,6 +34,7 @@ export function Shell() {
       key={m.rota}
       to={m.rota}
       end={m.rota === '/admin'}
+      data-tour={`menu-${m.modulo}`}
       title={compacto ? m.rotulo : undefined}
       className={({ isActive }) =>
         `flex min-h-11 items-center gap-3 rounded-xl px-3 text-[14px] font-medium transition ${
@@ -53,7 +56,7 @@ export function Shell() {
         <div className={`flex h-[68px] items-center border-b border-borda ${recolhida ? 'justify-center' : 'px-5'}`}>
           <img src={recolhida ? '/img/emblema.webp' : '/img/logo-viploc-600.webp'} alt="VIP LOC" className={recolhida ? 'h-9 w-auto' : 'h-9 w-auto'} />
         </div>
-        <nav aria-label="Menu do painel" className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
+        <nav aria-label="Menu do painel" data-tour="menu" className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
           {itens.map((m) => link(m, recolhida))}
         </nav>
         <button
@@ -79,6 +82,7 @@ export function Shell() {
           <button
             type="button"
             onClick={() => setBusca(true)}
+            data-tour="busca"
             className="ml-auto flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-borda-2 bg-painel px-3 text-left text-[14px] text-cinza-2 hover:border-ouro/50 sm:max-w-md lg:ml-0"
           >
             <Search size={17} />
@@ -86,12 +90,13 @@ export function Shell() {
             <kbd className="ml-auto hidden rounded border border-borda-2 px-1.5 text-[11px] sm:block">Ctrl K</kbd>
           </button>
           <div className="ml-auto flex shrink-0 items-center gap-1">
+            <Dicas />
             <Notificacoes />
             <div className="hidden text-right sm:block">
               <p className="text-[14px] leading-tight font-semibold">{perfil?.nome}</p>
               <p className="text-[12px] leading-tight text-cinza-2">{PERFIS[perfil?.perfil ?? ''] ?? ''}</p>
             </div>
-            <button type="button" onClick={() => sair()} aria-label="Sair" title="Sair" className="flex size-11 items-center justify-center rounded-xl text-cinza hover:bg-white/5 hover:text-erro">
+            <button type="button" onClick={() => sair()} aria-label="Sair" title="Sair" data-tour="sair" className="flex size-11 items-center justify-center rounded-xl text-cinza hover:bg-white/5 hover:text-erro">
               <LogOut size={19} />
             </button>
           </div>
@@ -103,7 +108,7 @@ export function Shell() {
       </div>
 
       {/* Menu inferior (celular) */}
-      <nav aria-label="Atalhos" className="nao-imprimir fixed inset-x-0 bottom-0 z-40 grid border-t border-borda bg-painel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" style={{ gridTemplateColumns: `repeat(${principais.length + 1}, 1fr)` }}>
+      <nav aria-label="Atalhos" data-tour="menu" className="nao-imprimir fixed inset-x-0 bottom-0 z-40 grid border-t border-borda bg-painel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" style={{ gridTemplateColumns: `repeat(${principais.length + 1}, 1fr)` }}>
         {principais.map((m) => (
           <NavLink key={m.rota} to={m.rota} end={m.rota === '/admin'} className={({ isActive }) => `flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${isActive ? 'text-ouro' : 'text-cinza-2'}`}>
             <m.icone size={20} />
@@ -134,6 +139,7 @@ export function Shell() {
       )}
 
       <BuscaGlobal aberta={busca} onFechar={() => setBusca(false)} />
+      <Tutorial />
     </div>
   )
 }

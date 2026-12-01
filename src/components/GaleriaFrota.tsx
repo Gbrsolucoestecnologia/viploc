@@ -10,12 +10,12 @@ export function GaleriaFrota() {
   const [aberta, setAberta] = useState<MidiaFrota | null>(null)
   if (!midiasFrota.length) return null
   return (
-    <div className="mx-auto mt-14 max-w-7xl px-4 sm:px-6">
+    <div id="frota-galeria" className="mx-auto mt-14 max-w-7xl scroll-mt-24 px-4 sm:px-6">
       <div className="mb-6 flex items-end justify-between gap-4">
         <h3 className="display text-[26px] not-italic sm:text-[30px]">
-          Fotos e <span className="gold-text pr-1">vídeos</span>
+          Nossa <span className="gold-text pr-1">frota</span>
         </h3>
-        <p className="text-[14px] text-muted">Motos reais da nossa loja. Toque para ampliar.</p>
+        <p className="text-[14px] text-muted">Fotos e vídeos reais das motos da nossa loja. Toque para ampliar.</p>
       </div>
       <motion.ul {...inView} variants={stagger(0.05, 0.06)} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 sm:gap-4">
         {midiasFrota.map((m) => (

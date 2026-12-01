@@ -269,12 +269,14 @@
   function pedirAtendente() { iniciarTriagem(); }
 
   var MENU = [
+    { texto: "O que a VIPLOC oferece", fn: function () { responder(respOferecemos); } },
     { texto: "Motos disponíveis", fn: function () { responder(respMotos); } },
     { texto: "Planos e valores", fn: function () { responder(respPlanos); } },
     { texto: "Consulta SPC/Serasa?", fn: function () { responder(respSpc); } },
     { texto: "Caução e pagamento", fn: function () { responder(respCaucao); } },
     { texto: "Opção de compra e venda", fn: function () { responder(respCompra); } },
     { texto: "Vender minha moto", fn: function () { responder(respCompramos); } },
+    { texto: "Motos à venda na OLX", fn: function () { responder(respOlx); } },
     { texto: "Endereço e horário", fn: function () { responder(respEndereco); } },
     { texto: "Falar com atendente", fn: function () { responder(pedirAtendente); } },
   ];
@@ -284,13 +286,15 @@
   var OPC_ALUGAR = { texto: "Quero alugar", fn: function () { responder(pedirAtendente); } };
   var OPC_PLANOS = { texto: "Planos e valores", fn: function () { responder(respPlanos); } };
   var OPC_MOTOS = { texto: "Motos disponíveis", fn: function () { responder(respMotos); } };
+  var OPC_OLX = { texto: "Motos à venda na OLX", fn: function () { responder(respOlx); } };
+  var OPC_COMPRAR = { texto: "Quero comprar financiado", fn: function () { responder(function () { iniciarTriagem("Comprar moto financiada"); }); } };
 
   /* ---------- respostas ---------- */
   function boasVindas() {
     responder(function () {
       msgBot([
         "Olá! 👋 Sou o atendente virtual da VIPLOC Motos.",
-        "Posso tirar suas dúvidas agora mesmo. Quando quiser, te passo para a nossa equipe no WhatsApp.",
+        "Posso te contar tudo sobre locação de motos, planos, venda financiada, compra da sua moto e nossos anúncios na OLX. Quando quiser, te passo para a nossa equipe no WhatsApp.",
         "Como posso te ajudar?",
       ]);
       menu();
@@ -311,7 +315,10 @@
           return nomeMoto(m) + " — " + u + (u === 1 ? " disponível" : " disponíveis") + ", a partir de " + brl(m.precoSemanal) + "/semana";
         }),
         "Todas com opção de compra."],
-      [{ tipo: "acao", texto: "Ver fotos das motos", fn: function () { irPara("motos"); } }]
+      [
+        { tipo: "acao", texto: "Ver fotos e vídeos da frota", fn: function () { irPara("frota-galeria"); } },
+        { tipo: "acao", texto: "Ver calendário de disponibilidade", fn: function () { irPara("disponibilidade"); } },
+      ]
     );
     opcoes([
       { texto: "Quero alugar", fn: function () { responder(function () { iniciarTriagem("Alugar moto 0 km"); }); } },
@@ -483,6 +490,70 @@
     opcoes([OPC_MOTOS, OPC_PLANOS, OPC_MENU]);
   }
 
+  // Tudo o que a loja oferece, e o que não oferece.
+  function respOferecemos() {
+    var d = dados();
+    var min = Math.min.apply(null, d.planos.map(function (p) { return p.precoSemanal == null ? Infinity : p.precoSemanal; }));
+    msgBot([
+      "Na VIPLOC você encontra: 🏍️",
+      [
+        "Locação semanal de motos, com opção de compra" + (isFinite(min) ? " (a partir de " + brl(min) + "/semana)" : ""),
+        "Sem consulta ao SPC/Serasa",
+        "Parcelamento em até 12x no cartão de crédito",
+        "Venda de motos com financiamento facilitado",
+        "Compramos sua moto: avaliação na loja e pagamento no PIX",
+        "Anúncios de motos à venda na OLX",
+        "Loja física em Fortaleza e atendimento pelo WhatsApp",
+      ],
+      "O que não fazemos:",
+      [
+        "Não alugamos carros, bicicletas ou outros veículos, só motos",
+        "Não temos plano por dia, por mês ou por ano: a locação é semanal",
+        "Não alugamos sem CNH categoria A",
+      ],
+    ]);
+    opcoes([OPC_MOTOS, OPC_PLANOS, OPC_OLX, OPC_ATENDENTE, OPC_MENU]);
+  }
+
+  function respOlx() {
+    var d = dados();
+    var ex = [];
+    if (d.cfg.olx && /^https:\/\//.test(d.cfg.olx)) ex.push({ tipo: "link", texto: "Ver anúncios na OLX", href: d.cfg.olx });
+    ex.push({ tipo: "acao", texto: "Ver no site", fn: function () { irPara("olx"); } });
+    msgBot([
+      "Sim! A VIPLOC também anuncia motos à venda na OLX. 🛒",
+      d.cfg.olx ? "Lá você vê as motos com fotos, preço e descrição. Gostou de alguma? A equipe te atende no WhatsApp ou na loja." : "Os anúncios na OLX entram no ar em breve. Enquanto isso, a equipe te passa as motos à venda pelo WhatsApp.",
+      "Aceitamos sua moto na troca e facilitamos o pagamento.",
+    ], ex);
+    opcoes([OPC_COMPRAR, OPC_ATENDENTE, OPC_MENU]);
+  }
+
+  function respFotos() {
+    msgBot("Temos fotos e vídeos reais das motos da nossa loja aqui no site. 📸", [
+      { tipo: "acao", texto: "Ver fotos e vídeos da frota", fn: function () { irPara("frota-galeria"); } },
+    ]);
+    opcoes([OPC_MOTOS, OPC_ALUGAR, OPC_MENU]);
+  }
+
+  function respDisponibilidade() {
+    msgBot([
+      "No site tem o calendário de disponibilidade das motos. 📅",
+      "No formulário de locação você escolhe a moto e as datas, e continua com a equipe pelo WhatsApp.",
+    ], [
+      { tipo: "acao", texto: "Ver calendário", fn: function () { irPara("disponibilidade"); } },
+      { tipo: "acao", texto: "Abrir formulário de locação", fn: abrirFormulario },
+    ]);
+    opcoes([OPC_MOTOS, OPC_ATENDENTE, OPC_MENU]);
+  }
+
+  function respSemCnh() {
+    msgBot([
+      "Para alugar, é obrigatório ter CNH na categoria A. Sem ela, não conseguimos fazer a locação. 🚫",
+      "Se você está tirando a CNH, a equipe pode te orientar. E a compra da moto com financiamento é outra opção.",
+    ]);
+    opcoes([OPC_COMPRAR, OPC_ATENDENTE, OPC_MENU]);
+  }
+
   function naoEntendi() {
     estado.semEntender++;
     if (estado.semEntender >= 2) {
@@ -535,6 +606,21 @@
       return respRobo;
     if (tem(t, ["golpe*", "confiavel", "confiar", "fake", "falso", "falsa", "enganacao", "e real", "existe mesmo", "e verdade", "reclame aqui", "picareta", "seguro confiar", "e serio", "e confiavel"]))
       return respConfianca;
+
+    // OLX e outros sites de anúncio
+    if (tem(t, ["olx", "anuncio*", "classificado*", "marketplace", "mercado livre", "webmotors", "facebook marketplace"]))
+      return respOlx;
+    // tudo o que a loja oferece
+    if (tem(t, ["o que voces fazem", "oque voces fazem", "o que vcs fazem", "o que voces oferecem", "o que vcs oferecem", "oferecem", "servico*", "trabalham com", "o que tem ai", "o que voces tem", "o que vcs tem", "o que e a viploc", "quem sao voces", "sobre a loja", "sobre voces"]))
+      return respOferecemos;
+    // sem CNH (não oferecemos)
+    if (tem(t, ["sem cnh", "sem habilitacao", "sem carteira", "nao tenho cnh", "nao tenho habilitacao", "nao tenho carteira", "menor de idade", "nao sou habilitado", "nao sou habilitada"]))
+      return respSemCnh;
+    // fotos, vídeos e calendário
+    if (tem(t, ["foto*", "video*", "imagem", "imagens", "ver a moto", "ver as motos"]))
+      return respFotos;
+    if (tem(t, ["calendario", "agenda*", "datas", "data de", "qual dia", "que dia", "disponibilidade"]))
+      return respDisponibilidade;
 
     // atendente humano
     if (tem(t, ["atendente", "humano", "falar com", "whats*", "zap", "zapzap", "ligar", "telefone", "contato", "vendedor", "gerente", "atendimento"]))

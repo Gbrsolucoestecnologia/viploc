@@ -6,7 +6,8 @@ const links = [
   { href: '#motos', label: 'Nossas Motos' },
   { href: '#planos', label: 'Planos' },
   { href: '#como-funciona', label: 'Como Funciona' },
-  { href: '#sobre', label: 'Sobre Nós' },
+  { href: '#clientes', label: 'Clientes' },
+  { href: '#olx', label: 'Loja na OLX' },
   { href: '#localizacao', label: 'Localização' },
   { href: '#contato', label: 'Contato' },
 ]

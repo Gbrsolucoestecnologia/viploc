@@ -159,7 +159,6 @@ function ConteudoSite() {
             <Campo rotulo="Título da página" ajuda={`${c.seo.titulo.length}/60 caracteres. Vazio = título atual.`}>{(p) => <input {...p} className="campo" value={c.seo.titulo} onChange={(e) => set({ seo: { ...c.seo, titulo: e.target.value } })} />}</Campo>
             <Campo rotulo="Descrição" ajuda={`${c.seo.descricao.length}/160 caracteres.`}>{(p) => <input {...p} className="campo" value={c.seo.descricao} onChange={(e) => set({ seo: { ...c.seo, descricao: e.target.value } })} />}</Campo>
           </div>
-          <Campo rotulo="Texto da seção Sobre (vazio = texto atual)">{(p) => <textarea {...p} rows={3} className="campo resize-none" value={c.sobre_texto} onChange={(e) => set({ sobre_texto: e.target.value })} />}</Campo>
         </section>
       </fieldset>
     </div>

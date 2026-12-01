@@ -18,7 +18,6 @@ import { MotoDetalhes } from './components/MotoDetalhes'
 import { PonteChat } from './components/PonteChat'
 import { Planos } from './components/Planos'
 import { SemConsulta } from './components/SemConsulta'
-import { Sobre } from './components/Sobre'
 import { Solicitacao } from './components/Solicitacao'
 import { Venda } from './components/Venda'
 import { Olx } from './components/Olx'
@@ -66,7 +65,6 @@ export default function App() {
           <Venda />
           <Olx />
           <ComoFunciona />
-          <Sobre />
           <Clientes />
           <Estrutura />
           <Contato />
