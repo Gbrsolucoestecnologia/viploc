@@ -1,11 +1,11 @@
-import { Bike, FileText, Search, User } from 'lucide-react'
+import { Bike, Boxes, FileText, Search, User, Wrench } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 
-type Resultado = { tipo: 'cliente' | 'moto' | 'contrato'; id: string; titulo: string; subtitulo: string }
-const ICONES = { cliente: User, moto: Bike, contrato: FileText }
-const ROTAS = { cliente: '/admin/clientes/', moto: '/admin/frota/', contrato: '/admin/contratos/' }
+type Resultado = { tipo: 'cliente' | 'moto' | 'contrato' | 'os' | 'patrimonio'; id: string; titulo: string; subtitulo: string }
+const ICONES = { cliente: User, moto: Bike, contrato: FileText, os: Wrench, patrimonio: Boxes }
+const ROTAS = { cliente: '/admin/clientes/', moto: '/admin/frota/', contrato: '/admin/contratos/', os: '/admin/manutencao/os/', patrimonio: '/admin/patrimonio/' }
 
 // Busca global (Ctrl+K): placa, nome, CPF, telefone ou nº do contrato.
 export function BuscaGlobal({ aberta, onFechar }: { aberta: boolean; onFechar: () => void }) {
@@ -60,7 +60,7 @@ export function BuscaGlobal({ aberta, onFechar }: { aberta: boolean; onFechar: (
               if (e.key === 'ArrowUp') setSel((s) => Math.max(0, s - 1))
               if (e.key === 'Enter' && res[sel]) abrir(res[sel])
             }}
-            placeholder="Placa, nome, CPF, telefone ou nº do contrato"
+            placeholder="Placa, nome, CPF, contrato, OS ou patrimônio"
             className="min-h-14 flex-1 bg-transparent text-[16px] outline-none placeholder:text-cinza-2"
           />
           <kbd className="hidden rounded border border-borda-2 px-1.5 text-[11px] text-cinza-2 sm:block">Esc</kbd>

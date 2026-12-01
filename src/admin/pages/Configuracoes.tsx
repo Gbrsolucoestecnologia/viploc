@@ -9,15 +9,16 @@ import { PERFIS } from '../lib/tipos'
 import { senhaForte } from '../lib/validacao'
 import { Abas, Cabecalho, Campo, Carregando, Modal, Selo, useAviso, useConfirmar, Vazio } from '../ui/base'
 import { aplicarConsulta, Tabela, type Consulta } from '../ui/Tabela'
+import { Alertas, CategoriasPatrimonio, Planos, PreferenciaResumo } from './ConfiguracoesFase2'
 
-type Aba = 'empresa' | 'financeiro' | 'mensagens' | 'modelos' | 'categorias' | 'usuarios' | 'permissoes' | 'conta' | 'auditoria' | 'dados' | 'integracoes'
+type Aba = 'empresa' | 'financeiro' | 'mensagens' | 'modelos' | 'categorias' | 'planos' | 'patrimonio' | 'alertas' | 'usuarios' | 'permissoes' | 'conta' | 'auditoria' | 'dados' | 'integracoes'
 
 export default function Configuracoes() {
   const { pode } = useAuth()
   const admin = pode('usuarios', 'editar')
   const [aba, setAba] = useState<Aba>('empresa')
   const abas: [Aba, string][] = [
-    ['empresa', 'Empresa'], ['financeiro', 'Regras financeiras'], ['mensagens', 'Mensagens'], ['modelos', 'Modelos de documento'], ['categorias', 'Categorias'],
+    ['empresa', 'Empresa'], ['financeiro', 'Regras financeiras'], ['mensagens', 'Mensagens'], ['modelos', 'Modelos de documento'], ['categorias', 'Categorias financeiras'], ['planos', 'Planos de manutenção'], ['patrimonio', 'Categorias de patrimônio'], ['alertas', 'Alertas e e-mail'],
     ...(admin ? ([['usuarios', 'Usuários'], ['permissoes', 'Permissões']] as [Aba, string][]) : []),
     ['conta', 'Minha conta'], ['auditoria', 'Auditoria'], ['dados', 'Exportar dados'], ['integracoes', 'Integrações'],
   ]
@@ -44,6 +45,9 @@ export default function Configuracoes() {
         {aba === 'mensagens' && <Mensagens />}
         {aba === 'modelos' && <Modelos />}
         {aba === 'categorias' && <Categorias />}
+        {aba === 'planos' && <Planos />}
+        {aba === 'patrimonio' && <CategoriasPatrimonio />}
+        {aba === 'alertas' && <Alertas />}
         {aba === 'usuarios' && admin && <Usuarios />}
         {aba === 'permissoes' && admin && <Permissoes />}
         {aba === 'conta' && <MinhaConta />}
@@ -83,7 +87,7 @@ function Bloco({ chave, campos, numerico }: { chave: 'empresa' | 'financeiro'; c
   )
 }
 
-const VARS_MSG = '{{cliente.nome}} {{cliente.primeiro_nome}} {{cobranca.descricao}} {{cobranca.valor}} {{cobranca.vencimento}} {{contrato.numero}} {{moto.placa}} {{empresa.chave_pix}} {{pagamento.valor}}'
+const VARS_MSG = '{{cliente.nome}} {{cliente.primeiro_nome}} {{cobranca.descricao}} {{cobranca.valor}} {{cobranca.vencimento}} {{contrato.numero}} {{moto.placa}} {{empresa.chave_pix}} {{pagamento.valor}} {{revisao.item}} {{revisao.data}}'
 function Mensagens() {
   const { pode } = useAuth()
   const avisar = useAviso()
@@ -418,6 +422,7 @@ function MinhaConta() {
           </>
         )}
       </section>
+      <PreferenciaResumo />
     </div>
   )
 }
@@ -512,7 +517,7 @@ function Integracoes() {
     ['Gateway de pagamento (Asaas, Mercado Pago ou Efí)', 'Pix com QR Code e boleto por parcela, com baixa automática pelo webhook.'],
     ['WhatsApp API oficial', 'Lembrete automático 1 dia antes, no dia e após o vencimento.'],
     ['Assinatura digital (ZapSign, Clicksign ou Autentique)', 'Envio do contrato por link e retorno do documento assinado.'],
-    ['E-mail (Resend)', 'Resumo diário dos alertas e relatório mensal em PDF.'],
+    ['Relatório mensal por e-mail', 'No dia 1, o PDF do mês anterior enviado ao administrador. (O resumo diário por e-mail já funciona: veja Alertas e e-mail.)'],
   ]
   return (
     <div className="grid gap-3 lg:grid-cols-2">

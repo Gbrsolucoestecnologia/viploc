@@ -4,7 +4,7 @@ import './admin.css'
 import { Shell } from './layout/Shell'
 import { AuthProvider, useAuth, type Modulo } from './lib/auth'
 import { supabaseConfigurado } from './lib/supabase'
-import { Carregando, EmBreve, ProvedoresUI } from './ui/base'
+import { Carregando, ProvedoresUI } from './ui/base'
 import { Login, RedefinirSenha } from './pages/Login'
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
@@ -18,6 +18,12 @@ const ContratoDetalhe = lazy(() => import('./pages/ContratoDetalhe'))
 const Financeiro = lazy(() => import('./pages/Financeiro'))
 const Site = lazy(() => import('./pages/Site'))
 const Configuracoes = lazy(() => import('./pages/Configuracoes'))
+const Manutencao = lazy(() => import('./pages/Manutencao'))
+const OSDetalhe = lazy(() => import('./pages/OSDetalhe'))
+const Garantias = lazy(() => import('./pages/Garantias'))
+const Patrimonio = lazy(() => import('./pages/Patrimonio'))
+const PatrimonioFicha = lazy(() => import('./pages/Patrimonio').then((m) => ({ default: m.PatrimonioFicha })))
+const Relatorios = lazy(() => import('./pages/Relatorios'))
 
 // Fontes do painel (Montserrat e Inter) e "noindex": só carregam em /admin.
 function useCabecalhoAdmin() {
@@ -96,22 +102,12 @@ export default function AdminApp() {
             <Route path="financeiro" element={pagina('financeiro', <Financeiro />)} />
             <Route path="site" element={pagina('site', <Site />)} />
             <Route path="configuracoes" element={pagina('configuracoes', <Configuracoes />)} />
-            <Route
-              path="manutencao"
-              element={pagina('manutencao', <EmBreve titulo="Revisões & Manutenção" itens={['Plano de manutenção preventiva por modelo (km e tempo)', 'Alertas de revisão próxima', 'Ordens de serviço com peças, mão de obra e fotos', 'Moto em manutenção automática ao abrir a OS', 'Custo lançado em contas a pagar e na rentabilidade', 'Indicadores de custo por moto e por km']} />)}
-            />
-            <Route
-              path="garantias"
-              element={pagina('garantias', <EmBreve titulo="Garantias" itens={['Garantias recebidas de fornecedores (nota fiscal, prazo em dias/km)', 'Garantias concedidas nas motos vendidas, com termo em PDF', 'Botão "Acionar garantia" com resultado', 'Alertas de garantias perto de vencer']} />)}
-            />
-            <Route
-              path="patrimonio"
-              element={pagina('patrimonio', <EmBreve titulo="Patrimônio" itens={['Capacetes, baús, rastreadores, ferramentas e móveis', 'Número de patrimônio e etiqueta com QR Code', 'Vínculo com contrato e conferência na devolução', 'Depreciação linear e valor atual', 'Movimentações com histórico']} />)}
-            />
-            <Route
-              path="relatorios"
-              element={pagina('relatorios', <EmBreve titulo="Relatórios" itens={['Faturamento recebido × previsto', 'Inadimplência e aging por cliente', 'Ocupação e rentabilidade por moto', 'Custos de manutenção', 'Contratos e clientes', 'DRE simplificada', 'PDF mensal automático por e-mail']} />)}
-            />
+            <Route path="manutencao" element={pagina('manutencao', <Manutencao />)} />
+            <Route path="manutencao/os/:id" element={pagina('manutencao', <OSDetalhe />)} />
+            <Route path="garantias" element={pagina('garantias', <Garantias />)} />
+            <Route path="patrimonio" element={pagina('patrimonio', <Patrimonio />)} />
+            <Route path="patrimonio/:id" element={pagina('patrimonio', <PatrimonioFicha />)} />
+            <Route path="relatorios" element={pagina('relatorios', <Relatorios />)} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>
         </Routes>

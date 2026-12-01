@@ -1,5 +1,6 @@
 import {
-  ArrowLeft, Ban, CheckCircle2, ClipboardCheck, Download, FilePlus2, FileSignature, KeyRound, Pencil, ReceiptText, RotateCcw, Send, Trash2, Upload, XCircle,
+  ArrowLeft, ArrowLeftRight, Ban, CheckCircle2, ClipboardCheck, Columns2, Download, FilePlus2, FileSignature, Gauge, Handshake, KeyRound, PauseCircle, Pencil,
+  PlayCircle, ReceiptText, RotateCcw, Send, Trash2, Upload, XCircle,
 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -17,6 +18,7 @@ import { Documentos } from '../ui/Documentos'
 import { Historico } from '../ui/Historico'
 import { WhatsIcone } from '../ui/icones'
 import { RegistrarPagamento, type CobrancaPagar } from '../ui/Pagamento'
+import { Aditivos, AtualizarKm, ComparativoVistoria, PatrimonioContrato, Reativar, Renegociar, TrocarMoto } from './ContratoAcoes'
 import { Vistoria, type VistoriaRow } from './Vistoria'
 
 type Contrato = DadosContrato & {
@@ -52,6 +54,8 @@ export default function ContratoDetalhe() {
   const [editar, setEditar] = useState(false)
   const [filtroCob, setFiltroCob] = useState<'abertas' | 'todas'>('abertas')
   const [reciboFeito, setReciboFeito] = useState<Pag | null>(null)
+  const [janela, setJanela] = useState<null | 'renegociar' | 'trocar' | 'reativar' | 'km' | 'comparar'>(null)
+  const [versaoExtra, setVersaoExtra] = useState(0)
   const assinadoInput = useRef<HTMLInputElement>(null)
   const versaoAssinar = useRef<string>('')
 
@@ -137,6 +141,10 @@ export default function ContratoDetalhe() {
       botao: 'Gerar quitação',
     })
     if (r.ok) rodar(() => supabase.rpc('contrato_quitacao_antecipada', { p_id: id }), 'Cobrança de quitação gerada.')
+  }
+  async function suspender() {
+    const r = await confirmar({ titulo: 'Suspender contrato', texto: 'As parcelas futuras sem pagamento ficam pausadas até a reativação. As vencidas continuam em aberto.', botao: 'Suspender', perigo: true, motivo: 'obrigatorio' })
+    if (r.ok) rodar(() => supabase.rpc('contrato_suspender', { p_id: id, p_motivo: r.motivo }), 'Contrato suspenso.')
   }
   async function estornar(p: Pag) {
     const r = await confirmar({ titulo: 'Estornar pagamento', texto: `Estornar ${brl(p.valor)} (recibo ${p.recibo_numero})? O valor volta a ficar em aberto.`, botao: 'Estornar', perigo: true, motivo: 'obrigatorio' })
@@ -232,7 +240,7 @@ export default function ContratoDetalhe() {
           )}
           {st === 'aguardando_aprovacao' && !gerencia && <Selo tom="alerta">Aguardando gerente</Selo>}
           {['aprovado', 'aguardando_assinatura'].includes(st) && editavel && (
-            <button type="button" className={st === 'aprovado' ? 'botao-ouro' : 'botao-sec'} disabled={ocupado} onClick={() => rodar(() => gerarVersaoContrato(ct), 'Contrato gerado em PDF.')}>
+            <button type="button" className={st === 'aprovado' ? 'botao-ouro' : 'botao-sec'} disabled={ocupado} onClick={() => rodar(() => gerarVersaoContrato(ct).then(() => undefined), 'Contrato gerado em PDF.')}>
               <FilePlus2 size={16} /> {st === 'aprovado' ? 'Gerar contrato (PDF)' : 'Nova versão do PDF'}
             </button>
           )}
@@ -244,15 +252,21 @@ export default function ContratoDetalhe() {
               </button>
             </>
           )}
-          {st === 'ativo' && editavel && (
+          {['ativo', 'suspenso'].includes(st) && editavel && (
             <>
+              <button type="button" className="botao-sec" onClick={() => setJanela('km')}><Gauge size={16} /> Atualizar km</button>
+              {st === 'ativo' && gerencia && <button type="button" className="botao-sec" onClick={() => setJanela('renegociar')}><Handshake size={16} /> Renegociar</button>}
+              <button type="button" className="botao-sec" onClick={() => setJanela('trocar')}><ArrowLeftRight size={16} /> Trocar moto</button>
+              {st === 'ativo' && gerencia && <button type="button" className="botao-sec" onClick={suspender}><PauseCircle size={16} /> Suspender</button>}
+              {st === 'suspenso' && <button type="button" className="botao-ouro" onClick={() => setJanela('reativar')}><PlayCircle size={16} /> Reativar</button>}
               <button type="button" className="botao-sec" onClick={() => baixarTermo(ct, 'termo_entrega', 'Termo de entrega').catch((e) => avisar('erro', mensagemErro(e)))}><Download size={16} /> Termo de entrega</button>
               <button type="button" className="botao-sec" onClick={() => setVistoria('devolucao')}><ClipboardCheck size={16} /> Vistoria de devolução{vDevol?.concluida ? ' ✓' : ''}</button>
-              {ct.modalidade === 'locacao_compra' && <button type="button" className="botao-sec" disabled={ocupado} onClick={quitar}><ReceiptText size={16} /> Quitação antecipada</button>}
+              {ct.modalidade === 'locacao_compra' && st === 'ativo' && <button type="button" className="botao-sec" disabled={ocupado} onClick={quitar}><ReceiptText size={16} /> Quitação antecipada</button>}
               <button type="button" className="botao-sec" disabled={ocupado || !vDevol?.concluida} title={!vDevol?.concluida ? 'Faça a vistoria de devolução' : undefined} onClick={() => encerrar('encerrado')}><RotateCcw size={16} /> Encerrar (devolução)</button>
               {gerencia && <button type="button" className="botao-perigo" disabled={ocupado} onClick={() => encerrar('rescindido')}><Ban size={16} /> Rescindir</button>}
             </>
           )}
+          {['aprovado', 'aguardando_assinatura'].includes(st) && editavel && <button type="button" className="botao-sec" onClick={() => setJanela('trocar')}><ArrowLeftRight size={16} /> Trocar moto</button>}
           {['aprovado', 'aguardando_assinatura'].includes(st) && gerencia && (
             <button type="button" className="botao-perigo" disabled={ocupado} onClick={() => encerrar('rescindido')}><Ban size={16} /> Cancelar</button>
           )}
@@ -388,11 +402,13 @@ export default function ContratoDetalhe() {
               <Linha k="Cliente" v={`${ct.cliente.nome} · ${telefone(ct.cliente.telefone)}`} />
               <Linha k="Observações" v={ct.observacoes} />
             </dl>
+            <div className="lg:col-span-2"><PatrimonioContrato contratoId={id} status={st} versao={versaoExtra} onMudou={() => setVersaoExtra((v) => v + 1)} /></div>
           </div>
         )}
 
         {aba === 'documentos' && (
           <div className="flex flex-col gap-5">
+            <Aditivos ct={ct} versao={versaoExtra} onMudou={carregar} />
             <div>
               <p className="rotulo mb-3">Versões geradas</p>
               <input ref={assinadoInput} type="file" accept="application/pdf,image/*" className="hidden" onChange={(e) => marcarAssinado(e.target.files?.[0])} />
@@ -431,7 +447,7 @@ export default function ContratoDetalhe() {
           <div className="grid gap-4 sm:grid-cols-2">
             {(['entrega', 'devolucao'] as const).map((t) => {
               const v = vistorias.find((x) => x.tipo === t)
-              const permitida = t === 'entrega' ? ['aprovado', 'aguardando_assinatura'].includes(st) : st === 'ativo'
+              const permitida = t === 'entrega' ? ['aprovado', 'aguardando_assinatura'].includes(st) : ['ativo', 'suspenso'].includes(st)
               return (
                 <div key={t} className="cartao flex flex-col gap-3 p-5">
                   <div className="flex items-center justify-between">
@@ -445,6 +461,10 @@ export default function ContratoDetalhe() {
                 </div>
               )
             })}
+            {vEntrega?.concluida && vDevol?.concluida && (
+              <button type="button" className="botao-sec justify-self-start sm:col-span-2" onClick={() => setJanela('comparar')}><Columns2 size={16} /> Comparar fotos entrega × devolução</button>
+            )}
+            <div className="sm:col-span-2"><PatrimonioContrato contratoId={id} status={st} versao={versaoExtra} onMudou={() => setVersaoExtra((v) => v + 1)} /></div>
           </div>
         )}
 
@@ -476,6 +496,14 @@ export default function ContratoDetalhe() {
       {vistoria && (
         <Vistoria contratoId={id} motoId={ct.moto.id} tipo={vistoria} kmAtual={ct.moto.km_atual} onFechar={() => { setVistoria(null); carregar() }} onConcluida={() => { setVistoria(null); carregar() }} />
       )}
+      {janela === 'renegociar' && (
+        <Renegociar ct={ct} emAberto={cobs.filter((c) => c.tipo === 'parcela' && c.status === 'pendente' && c.valor_pago === 0).length} vencidas={cobs.filter((c) => c.tipo === 'parcela' && c.status === 'vencida' && c.valor_pago === 0).length}
+          onFechar={() => setJanela(null)} onFeito={() => { setJanela(null); setVersaoExtra((v) => v + 1); setAba('documentos'); carregar() }} />
+      )}
+      {janela === 'trocar' && <TrocarMoto ct={ct} onFechar={() => setJanela(null)} onFeito={() => { setJanela(null); setVersaoExtra((v) => v + 1); carregar() }} />}
+      {janela === 'reativar' && <Reativar ct={ct} onFechar={() => setJanela(null)} onFeito={() => { setJanela(null); setVersaoExtra((v) => v + 1); carregar() }} />}
+      {janela === 'km' && <AtualizarKm moto={ct.moto} onFechar={() => setJanela(null)} onFeito={() => { setJanela(null); carregar() }} />}
+      {janela === 'comparar' && vEntrega && vDevol && <ComparativoVistoria entregaId={vEntrega.id} devolucaoId={vDevol.id} onFechar={() => setJanela(null)} />}
       {editar && <EditarCondicoes ct={ct} onFechar={() => setEditar(false)} onSalvo={() => { setEditar(false); carregar() }} />}
     </>
   )

@@ -49,14 +49,15 @@ async function montarPdf(tipoModelo: string, vars: Record<string, string>, titul
 }
 
 // Gera o PDF do contrato, salva no Storage e registra a versão.
-export async function gerarVersaoContrato(ct: DadosContrato, tipoModelo = MODELO_DO_CONTRATO[ct.modalidade], titulo = 'Contrato') {
-  const vars = await variaveis(ct)
+export async function gerarVersaoContrato(ct: DadosContrato, tipoModelo = MODELO_DO_CONTRATO[ct.modalidade], titulo = 'Contrato', extra: Record<string, string> = {}): Promise<string> {
+  const vars = await variaveis(ct, extra)
   const doc = await montarPdf(tipoModelo, vars, titulo)
   const blob = doc.output('blob')
   const caminho = `contratos/${ct.id}/${tipoModelo}-${Date.now()}.pdf`
   await enviarBlobDocumento(caminho, blob, 'application/pdf')
-  const { error } = await supabase.rpc('contrato_registrar_versao', { p_id: ct.id, p_arquivo: caminho, p_modelo: tipoModelo === MODELO_DO_CONTRATO[ct.modalidade] ? 'contrato' : tipoModelo })
+  const { data: id, error } = await supabase.rpc('contrato_registrar_versao', { p_id: ct.id, p_arquivo: caminho, p_modelo: tipoModelo === MODELO_DO_CONTRATO[ct.modalidade] ? 'contrato' : tipoModelo })
   if (error) throw error
+  return id as string
 }
 
 export type DadosRecibo = { recibo_numero: string; valor: number; data_pagamento: string; forma: string; cobranca: { descricao: string } }

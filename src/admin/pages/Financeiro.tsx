@@ -11,8 +11,16 @@ import { Abas, Cabecalho, Campo, Carregando, Kpi, Modal, Selo, SeloStatus, useAv
 import { WhatsIcone } from '../ui/icones'
 import { RegistrarPagamento } from '../ui/Pagamento'
 import { aplicarConsulta, Tabela, type Consulta } from '../ui/Tabela'
+import { Dre, FluxoCaixa, presets, SeletorPeriodo } from './Analises'
 
-type Aba = 'receber' | 'pagar' | 'caixa'
+function DreAba() {
+  const { pode } = useAuth()
+  const [periodo, setPeriodo] = useState(presets()[3])
+  if (!pode('relatorios')) return <Vazio titulo="A DRE exige acesso a Relatórios" texto="Peça a um administrador para liberar o módulo Relatórios no seu perfil." />
+  return <div className="flex flex-col gap-4"><SeletorPeriodo valor={periodo} onChange={setPeriodo} /><Dre periodo={periodo} /></div>
+}
+
+type Aba = 'receber' | 'pagar' | 'caixa' | 'fluxo' | 'dre'
 type Categoria = { id: string; nome: string; tipo: string }
 type Receber = {
   id: string; descricao: string; vencimento: string; valor: number; valor_pago: number; status: string; contrato_id: string | null; tipo: string
@@ -27,12 +35,14 @@ export default function Financeiro() {
   const [aba, setAba] = useState<Aba>('receber')
   return (
     <>
-      <Cabecalho titulo="Financeiro" sub="Contas a receber, contas a pagar e caixa do dia." />
-      <Abas abas={[['receber', 'Contas a receber'], ['pagar', 'Contas a pagar'], ['caixa', 'Caixa do dia']]} ativa={aba} onChange={setAba} />
+      <Cabecalho titulo="Financeiro" sub="Contas a receber, contas a pagar, caixa do dia, fluxo de caixa e DRE." />
+      <Abas abas={[['receber', 'Contas a receber'], ['pagar', 'Contas a pagar'], ['caixa', 'Caixa do dia'], ['fluxo', 'Fluxo de caixa'], ['dre', 'DRE']]} ativa={aba} onChange={setAba} />
       <div className="mt-5">
         {aba === 'receber' && <ContasReceber />}
         {aba === 'pagar' && <ContasPagar />}
         {aba === 'caixa' && <Caixa />}
+        {aba === 'fluxo' && <FluxoCaixa />}
+        {aba === 'dre' && <DreAba />}
       </div>
     </>
   )

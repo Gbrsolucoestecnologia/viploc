@@ -11,8 +11,9 @@ import { Abas, Carregando, Kpi, Linha, Modal, SeloStatus, useAviso, useConfirmar
 import { Documentos } from '../ui/Documentos'
 import { Historico } from '../ui/Historico'
 import { MotoForm, type Moto } from './MotoForm'
+import { MotoManutencao, MotoMultas } from './MotoManutencao'
 
-type Aba = 'dados' | 'contratos' | 'documentos' | 'rentabilidade' | 'manutencao' | 'historico'
+type Aba = 'dados' | 'contratos' | 'documentos' | 'rentabilidade' | 'manutencao' | 'multas' | 'historico'
 
 export default function MotoFicha() {
   const { id = '' } = useParams()
@@ -98,7 +99,7 @@ export default function MotoFicha() {
 
       <Abas
         abas={[['dados', 'Dados'], ...(pode('contratos') ? [['contratos', 'Contratos', contratos.length] as ['contratos', string, number]] : []), ['documentos', 'Documentos'],
-          ...(pode('financeiro') ? [['rentabilidade', 'Rentabilidade'] as ['rentabilidade', string]] : []), ['manutencao', 'Revisões/OS'], ['historico', 'Histórico']]}
+          ...(pode('financeiro') ? [['rentabilidade', 'Rentabilidade'] as ['rentabilidade', string]] : []), ['manutencao', 'Revisões/OS'], ['multas', 'Multas e sinistros'], ['historico', 'Histórico']]}
         ativa={aba}
         onChange={setAba}
       />
@@ -174,7 +175,8 @@ export default function MotoFicha() {
             </div>
           </div>
         )}
-        {aba === 'manutencao' && <div className="cartao p-6 text-[14px] text-cinza">Ordens de serviço, revisões, multas e sinistros entram na Fase 2. Por enquanto, lance custos de oficina em Financeiro → Contas a pagar vinculando esta moto.</div>}
+        {aba === 'manutencao' && <MotoManutencao moto={m} onMudou={carregar} />}
+        {aba === 'multas' && <MotoMultas moto={m} />}
         {aba === 'historico' && <div className="cartao p-5"><Historico entidade="motos" id={id} /></div>}
       </div>
 

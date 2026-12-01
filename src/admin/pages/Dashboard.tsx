@@ -1,14 +1,15 @@
-import { AlertTriangle, Bike, CalendarClock, FileWarning, Plus, TrendingUp, Wallet } from 'lucide-react'
+import { AlertTriangle, Bike, CalendarClock, FileWarning, Plus, ShieldCheck, TrendingUp, Wallet, Wrench } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { mensagemErro } from '../lib/erros'
-import { brl, data, diasAte, hojeISO, somarDias } from '../lib/formato'
+import { brl, data, diasAte, hojeISO, placa, somarDias } from '../lib/formato'
 import { supabase } from '../lib/supabase'
-import { STATUS_MOTO } from '../lib/tipos'
+import { SITUACAO_REVISAO, STATUS_MOTO } from '../lib/tipos'
 import { cobrarNoWhatsApp } from '../lib/whatsapp'
 import { Cabecalho, Carregando, Kpi, Selo, useAviso } from '../ui/base'
 import { WhatsIcone } from '../ui/icones'
+import { Barras, Ranking, rotuloMes } from '../ui/Graficos'
 
 type Resumo = {
   motos_por_status: Record<string, number>
@@ -21,6 +22,12 @@ type Resumo = {
   vencido_valor?: number
   carteira_aberta?: number
   serie?: { mes: string; previsto: number; recebido: number }[]
+  ocupacao_serie: { mes: string; ocupacao: number }[]
+  revisoes?: { moto_id: string; placa: string; item: string; situacao: string; km_restante: number | null; dias_restantes: number | null }[]
+  revisoes_qtd?: number
+  os_abertas?: number
+  garantias_vencendo?: number
+  ranking?: { moto_id: string; placa: string; modelo: string; lucro: number; roi: number | null }[]
 }
 type CobLista = {
   id: string; descricao: string; valor: number; valor_pago: number; vencimento: string; status: string
@@ -133,6 +140,7 @@ export default function Dashboard() {
             {pode('financeiro', 'criar') && <Link to="/admin/financeiro" className="botao-sec"><Plus size={16} /> Registrar pagamento</Link>}
             {pode('clientes', 'criar') && <Link to="/admin/clientes?novo=1" className="botao-sec"><Plus size={16} /> Novo cliente</Link>}
             {pode('frota', 'criar') && <Link to="/admin/frota?novo=1" className="botao-sec"><Plus size={16} /> Nova moto</Link>}
+            {pode('manutencao', 'criar') && <Link to="/admin/manutencao?nova=1" className="botao-sec"><Plus size={16} /> Abrir OS</Link>}
           </>
         }
       />
@@ -165,6 +173,14 @@ export default function Dashboard() {
           </Link>
         ))}
       </div>
+
+      {(r.revisoes_qtd != null || r.garantias_vencendo != null) && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {r.revisoes_qtd != null && <Link to="/admin/manutencao"><Selo tom={r.revisoes_qtd ? 'alerta' : 'ok'}>Revisões próximas/vencidas: {r.revisoes_qtd}</Selo></Link>}
+          {r.os_abertas != null && <Link to="/admin/manutencao?aba=os"><Selo tom="info">OS em andamento: {r.os_abertas}</Selo></Link>}
+          {r.garantias_vencendo != null && <Link to="/admin/garantias"><Selo tom={r.garantias_vencendo ? 'alerta' : 'neutro'}>Garantias vencendo em 30 dias: {r.garantias_vencendo}</Selo></Link>}
+        </div>
+      )}
 
       <div className="mt-6 grid gap-4 xl:grid-cols-[1.2fr_1fr]">
         {r.serie && <Grafico serie={r.serie} />}
@@ -235,6 +251,43 @@ export default function Dashboard() {
           </ul>
         </div>
       </div>
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <Barras titulo="Ocupação da frota (6 meses)" rotulos={r.ocupacao_serie.map((m) => rotuloMes(m.mes))} formatar={(v) => `${v.toLocaleString('pt-BR')}%`}
+          series={[{ nome: 'Ocupação', cor: 'ouro', valores: r.ocupacao_serie.map((m) => Number(m.ocupacao)) }]} altura="h-40" />
+        {r.ranking ? (
+          <div className="cartao p-5">
+            <h2 className="mb-4 font-titulo font-bold">Ranking de rentabilidade (lucro acumulado)</h2>
+            {r.ranking.length === 0 ? <p className="text-[14px] text-cinza-2">Ainda sem receitas ou custos por moto.</p> : (
+              <Ranking formatar={brl} itens={r.ranking.map((m) => ({ rotulo: <Link to={`/admin/frota/${m.moto_id}`} className="hover:text-ouro-claro"><strong>{placa(m.placa)}</strong> <span className="text-cinza">{m.modelo}</span></Link>, valor: Number(m.lucro), detalhe: m.roi != null ? `retorno de ${Number(m.roi).toLocaleString('pt-BR')}% sobre a compra` : undefined }))} />
+            )}
+          </div>
+        ) : r.revisoes ? <Revisoes lista={r.revisoes} /> : null}
+      </div>
+      {r.ranking && r.revisoes && <div className="mt-4"><Revisoes lista={r.revisoes} /></div>}
     </>
+  )
+}
+
+function Revisoes({ lista }: { lista: NonNullable<Resumo['revisoes']> }) {
+  return (
+    <div className="cartao">
+      <div className="flex items-center gap-2 border-b border-borda px-5 py-4">
+        <Wrench size={17} className="text-alerta" />
+        <h2 className="font-titulo font-bold">Revisões próximas</h2>
+        <Link to="/admin/manutencao" className="ml-auto text-[13px] text-ouro-claro">Ver todas</Link>
+      </div>
+      <ul className="divide-y divide-borda">
+        {lista.length === 0 && <li className="flex items-center justify-center gap-2 px-5 py-6 text-[14px] text-cinza-2"><ShieldCheck size={16} /> Todas as revisões em dia.</li>}
+        {lista.map((v) => (
+          <li key={v.moto_id + v.item}>
+            <Link to={`/admin/frota/${v.moto_id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-white/[0.02]">
+              <span className="font-titulo font-bold">{placa(v.placa)}</span>
+              <span className="min-w-0 flex-1 truncate text-[14px] text-cinza">{v.item}{v.km_restante != null ? ` · ${v.km_restante <= 0 ? 'passou' : 'faltam'} ${Math.abs(v.km_restante).toLocaleString('pt-BR')} km` : ''}</span>
+              <span className={`size-2 rounded-full ${SITUACAO_REVISAO[v.situacao]?.[1] === 'erro' ? 'bg-erro' : 'bg-alerta'}`} aria-label={SITUACAO_REVISAO[v.situacao]?.[0]} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
