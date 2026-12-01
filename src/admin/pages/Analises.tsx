@@ -132,8 +132,8 @@ function Linhas({ ls, sinal = '' }: { ls: { categoria: string; valores: number[]
   return (
     <>{ls.map((l) => (
       <tr key={l.categoria} className="border-b border-borda">
-        <td className="py-2 pl-4 pr-3 text-cinza">{l.categoria}</td>
-        {l.valores.map((v, i) => <td key={i} className="px-3 py-2 text-right tabular-nums">{v ? `${sinal}${brl(v)}` : '—'}</td>)}
+        <td className="whitespace-nowrap py-2 pl-4 pr-3 text-cinza">{l.categoria}</td>
+        {l.valores.map((v, i) => <td key={i} className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{v ? `${sinal}${brl(v)}` : '—'}</td>)}
         <td className="px-3 py-2 text-right font-semibold tabular-nums">{sinal}{brl(total(l.valores))}</td>
       </tr>
     ))}</>
@@ -142,8 +142,8 @@ function Linhas({ ls, sinal = '' }: { ls: { categoria: string; valores: number[]
 function Total({ rotulo, v, cor = '' }: { rotulo: string; v: number[]; cor?: string }) {
   return (
     <tr className="border-b border-borda-2 bg-white/[0.02] font-bold">
-      <td className="py-2.5 pl-4 pr-3">{rotulo}</td>
-      {v.map((x, i) => <td key={i} className={`px-3 py-2.5 text-right tabular-nums ${cor || (x < 0 ? 'text-erro' : '')}`}>{brl(x)}</td>)}
+      <td className="whitespace-nowrap py-2.5 pl-4 pr-3">{rotulo}</td>
+      {v.map((x, i) => <td key={i} className={`whitespace-nowrap px-3 py-2.5 text-right tabular-nums ${cor || (x < 0 ? 'text-erro' : '')}`}>{brl(x)}</td>)}
       <td className={`px-3 py-2.5 text-right tabular-nums ${cor || (total(v) < 0 ? 'text-erro' : '')}`}>{brl(total(v))}</td>
     </tr>
   )

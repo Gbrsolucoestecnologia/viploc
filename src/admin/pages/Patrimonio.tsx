@@ -113,12 +113,14 @@ function FormBem({ bem, cats, onFechar, onSalvo }: { bem?: Bem; cats: Categoria[
   const [nf, setNf] = useState<File | null>(null)
   const [salvando, setSalvando] = useState(false)
   const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }))
+  // As categorias podem chegar depois de o formulário abrir.
+  const categoria = f.categoria_id || cats[0]?.id || ''
   async function salvar() {
-    if (!f.categoria_id) return avisar('erro', 'Escolha a categoria.')
+    if (!categoria) return avisar('erro', 'Escolha a categoria.')
     if (f.descricao.trim().length < 3) return avisar('erro', 'Descreva o item.')
     setSalvando(true)
     try {
-      const linha: Record<string, unknown> = { ...f, valor_compra: lerValor(f.valor_compra), data_compra: f.data_compra || null }
+      const linha: Record<string, unknown> = { ...f, categoria_id: categoria, valor_compra: lerValor(f.valor_compra), data_compra: f.data_compra || null }
       if (bem) delete linha.estado
       if (foto) linha.foto_path = await enviarDocumento('patrimonio/fotos', foto)
       if (nf) linha.nf_arquivo_path = await enviarDocumento('patrimonio/notas', nf)
@@ -136,7 +138,7 @@ function FormBem({ bem, cats, onFechar, onSalvo }: { bem?: Bem; cats: Categoria[
     <Modal aberto onFechar={onFechar} titulo={bem ? `Editar ${bem.numero}` : 'Novo item de patrimônio'} largura="lg"
       rodape={<><button type="button" className="botao-sec" onClick={onFechar}>Cancelar</button><button type="button" className="botao-ouro" disabled={salvando} onClick={salvar}>Salvar</button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Campo rotulo="Categoria" obrigatorio>{(p) => <select {...p} className="campo" value={f.categoria_id} onChange={(e) => set({ categoria_id: e.target.value })}>{cats.map((c) => <option key={c.id} value={c.id}>{c.nome} ({c.vida_util_meses} meses)</option>)}</select>}</Campo>
+        <Campo rotulo="Categoria" obrigatorio>{(p) => <select {...p} className="campo" value={categoria} onChange={(e) => set({ categoria_id: e.target.value })}>{cats.map((c) => <option key={c.id} value={c.id}>{c.nome} ({c.vida_util_meses} meses)</option>)}</select>}</Campo>
         <Campo rotulo="Descrição" obrigatorio>{(p) => <input {...p} className="campo" value={f.descricao} onChange={(e) => set({ descricao: e.target.value })} placeholder="Ex.: Capacete fechado preto 58" />}</Campo>
         <Campo rotulo="Marca / modelo">{(p) => <input {...p} className="campo" value={f.marca_modelo} onChange={(e) => set({ marca_modelo: e.target.value })} />}</Campo>
         <Campo rotulo="Nº de série">{(p) => <input {...p} className="campo" value={f.numero_serie} onChange={(e) => set({ numero_serie: e.target.value })} />}</Campo>

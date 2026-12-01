@@ -1,5 +1,9 @@
 import { cabecalhoPdf, novoPdf, rodapePdf } from './pdf'
 
+// Nome de arquivo sem acentos e espaços ("Custos de manutenção" → "custos-de-manutencao").
+export const nomeArquivo = (t: string) =>
+  t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
 export type ColunaExport<T> = [titulo: string, valor: (linha: T) => string | number | null | undefined]
 
 export async function exportarExcel<T>(nome: string, colunas: ColunaExport<T>[], linhas: T[]) {
@@ -11,7 +15,7 @@ export async function exportarExcel<T>(nome: string, colunas: ColunaExport<T>[],
       return v == null || v === '' ? null : { value: v }
     }),
   )
-  await writeXlsxFile([cabecalho, ...dados]).toFile(`${nome}.xlsx`)
+  await writeXlsxFile([cabecalho, ...dados]).toFile(`${nomeArquivo(nome)}.xlsx`)
 }
 
 export async function exportarPdf<T>(titulo: string, colunas: ColunaExport<T>[], linhas: T[], filtro?: string) {
@@ -28,5 +32,5 @@ export async function exportarPdf<T>(titulo: string, colunas: ColunaExport<T>[],
     margin: { left: 12, right: 12 },
   })
   rodapePdf(doc, `VIP LOC · gerado em ${new Date().toLocaleString('pt-BR', { timeZone: 'America/Fortaleza' })}`)
-  doc.save(`${titulo.toLowerCase().replace(/\s+/g, '-')}.pdf`)
+  doc.save(`${nomeArquivo(titulo)}.pdf`)
 }
