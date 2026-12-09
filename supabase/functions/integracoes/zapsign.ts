@@ -52,15 +52,18 @@ export async function webhook(req: Request, url: URL) {
   if (!segredo || !iguais(url.searchParams.get('token') ?? '', segredo)) throw new ErroApi('Token do webhook inválido.', 401)
   const corpo = await req.json() as { event_type?: string; token: string; status?: string; signed_file?: string }
   if (corpo.event_type === 'doc_refused' || corpo.status === 'refused') {
-    await db(`/rest/v1/contrato_versoes?assinatura_externo_id=eq.${corpo.token}`, { method: 'PATCH', body: JSON.stringify({ assinatura_status: 'recusado' }) })
+    await db(`/rest/v1/contrato_versoes?assinatura_externo_id=eq.${encodeURIComponent(String(corpo.token ?? ''))}`, { method: 'PATCH', body: JSON.stringify({ assinatura_status: 'recusado' }) })
     await registrarLog('assinatura', 'webhook', true, `recusado ${corpo.token}`)
     return { ok: true, recusado: true }
   }
   if (corpo.status !== 'signed') return { ok: true, ignorado: corpo.event_type }
   // O PDF assinado pode não vir no evento: busca o documento.
-  const arquivo = corpo.signed_file ?? (await zap<{ signed_file?: string }>(`/docs/${corpo.token}/`)).signed_file
+  const arquivo = corpo.signed_file ?? (await zap<{ signed_file?: string }>(`/docs/${encodeURIComponent(String(corpo.token ?? ''))}/`)).signed_file
   if (!arquivo) throw new ErroApi('PDF assinado ainda não disponível.', 409)
-  const [v] = await db<Versao[]>(`/rest/v1/contrato_versoes?assinatura_externo_id=eq.${corpo.token}&select=*`)
+  // Só baixa de endereço https (ou do próprio servidor da ZapSign configurado).
+  const origemZap = (() => { try { return new URL(env('ZAPSIGN_URL', 'https://api.zapsign.com.br/api/v1')).origin } catch { return '' } })()
+  if (!/^https:\/\//i.test(arquivo) && !(origemZap && arquivo.startsWith(origemZap + '/'))) throw new ErroApi('Endereço do PDF assinado inválido.', 400)
+  const [v] = await db<Versao[]>(`/rest/v1/contrato_versoes?assinatura_externo_id=eq.${encodeURIComponent(String(corpo.token ?? ''))}&select=*`)
   if (!v) return { ok: false, motivo: 'documento desconhecido' }
   const bytes = new Uint8Array(await (await fetch(arquivo)).arrayBuffer())
   const caminho = await enviarArquivo(`contratos/${v.contrato_id}/assinado-digital-${v.codigo}.pdf`, bytes)

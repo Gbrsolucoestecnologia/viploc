@@ -195,7 +195,7 @@ export function RedefinirSenha() {
 
   async function salvar(e: FormEvent) {
     e.preventDefault()
-    if (senha.length < 8 || !/[A-Za-z]/.test(senha) || !/\d/.test(senha)) return setErro('Use pelo menos 8 caracteres, com letras e números.')
+    if (senha.length < 10 || !/[A-Za-z]/.test(senha) || !/\d/.test(senha)) return setErro('Use pelo menos 10 caracteres, com letras e números.')
     if (senha !== conf) return setErro('As senhas não conferem.')
     setCarregando(true)
     const { error } = await supabase.auth.updateUser({ password: senha })

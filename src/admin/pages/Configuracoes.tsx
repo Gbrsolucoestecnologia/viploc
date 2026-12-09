@@ -233,7 +233,7 @@ function Usuarios() {
     carregar()
   }, [carregar])
   async function criar() {
-    if (!senhaForte(f.senha)) return avisar('erro', 'A senha provisória precisa de 8 caracteres, com letras e números.')
+    if (!senhaForte(f.senha)) return avisar('erro', 'A senha provisória precisa de 10 caracteres, com letras e números.')
     try {
       await funcaoUsuarios({ acao: 'criar', ...f })
       avisar('ok', `Usuário criado. Passe a senha provisória para ${f.nome.split(' ')[0]} e peça para trocar em “Minha conta”.`)

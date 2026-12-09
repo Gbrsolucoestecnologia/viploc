@@ -41,7 +41,7 @@ async function api(caminho: string, init: RequestInit & { token?: string; chave?
   return dados
 }
 
-const senhaForte = (s: string) => s.length >= 8 && /[A-Za-z]/.test(s) && /\d/.test(s)
+const senhaForte = (s: string) => s.length >= 10 && /[A-Za-z]/.test(s) && s.length <= 72 && /\d/.test(s)
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return json({ erro: 'E-mail inválido.' }, 400)
       if (nome.length < 3) return json({ erro: 'Informe o nome completo.' }, 400)
       if (!PERFIS.includes(perfil)) return json({ erro: 'Perfil inválido.' }, 400)
-      if (!senhaForte(senha)) return json({ erro: 'A senha provisória precisa ter 8 caracteres, com letras e números.' }, 400)
+      if (!senhaForte(senha)) return json({ erro: 'A senha provisória precisa ter 10 caracteres, com letras e números.' }, 400)
       let novo
       try {
         novo = await api('/auth/v1/admin/users', {
@@ -127,7 +127,7 @@ Deno.serve(async (req) => {
       const id = String(corpo.id ?? '')
       const senha = String(corpo.senha ?? '')
       if (!/^[0-9a-f-]{36}$/.test(id)) return json({ erro: 'Usuário inválido.' }, 400)
-      if (!senhaForte(senha)) return json({ erro: 'A nova senha precisa ter 8 caracteres, com letras e números.' }, 400)
+      if (!senhaForte(senha)) return json({ erro: 'A nova senha precisa ter 10 caracteres, com letras e números.' }, 400)
       const u = await api(`/auth/v1/admin/users/${id}`, { method: 'PUT', body: JSON.stringify({ password: senha }) })
       await api(`/rest/v1/login_tentativas?email=eq.${encodeURIComponent(u.email ?? '')}`, { method: 'DELETE' }).catch(() => null)
       return json({ ok: true })

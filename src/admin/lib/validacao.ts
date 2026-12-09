@@ -16,4 +16,4 @@ export const emailValido = (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v
 export const telefoneValido = (v: string) => /^\d{10,11}$/.test(soDigitos(v))
 // Padrões antigo (ABC1234) e Mercosul (ABC1D23).
 export const placaValida = (v: string) => /^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(v.toUpperCase().replace(/[^A-Z0-9]/g, ''))
-export const senhaForte = (s: string) => s.length >= 8 && /[A-Za-z]/.test(s) && /\d/.test(s)
+export const senhaForte = (s: string) => s.length >= 10 && /[A-Za-z]/.test(s) && /\d/.test(s)

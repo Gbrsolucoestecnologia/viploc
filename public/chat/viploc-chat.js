@@ -185,6 +185,8 @@
     (extras || []).forEach(function (x) {
       var a;
       if (x.tipo === "link") {
+        // Só links http(s): um endereço "javascript:" salvo no painel não vira código.
+        if (!/^https?:\/\//i.test(String(x.href || ""))) return;
         a = el("a", "vlc-cta", x.texto);
         a.href = x.href;
         a.target = "_blank";
