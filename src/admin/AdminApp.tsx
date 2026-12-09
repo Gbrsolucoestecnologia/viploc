@@ -17,6 +17,7 @@ const Contratos = lazy(() => import('./pages/Contratos'))
 const ContratoNovo = lazy(() => import('./pages/ContratoNovo'))
 const ContratoDetalhe = lazy(() => import('./pages/ContratoDetalhe'))
 const Financeiro = lazy(() => import('./pages/Financeiro'))
+const Vistorias = lazy(() => import('./pages/Vistorias'))
 const Site = lazy(() => import('./pages/Site'))
 const Configuracoes = lazy(() => import('./pages/Configuracoes'))
 const Manutencao = lazy(() => import('./pages/Manutencao'))
@@ -101,6 +102,7 @@ export default function AdminApp() {
             <Route path="contratos" element={pagina('contratos', <Contratos />)} />
             <Route path="contratos/novo" element={pagina('contratos', <ContratoNovo />)} />
             <Route path="contratos/:id" element={pagina('contratos', <ContratoDetalhe />)} />
+            <Route path="vistorias" element={pagina('contratos', <Vistorias />)} />
             <Route path="financeiro" element={pagina('financeiro', <Financeiro />)} />
             <Route path="site" element={pagina('site', <Site />)} />
             <Route path="configuracoes" element={pagina('configuracoes', <Configuracoes />)} />

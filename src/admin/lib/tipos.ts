@@ -77,9 +77,12 @@ export const POSICOES_FOTO: [string, string][] = [
   ['lateral_direita', 'Lateral direita'], ['painel', 'Painel'],
 ]
 export const CHECKLIST: [string, string][] = [
-  ['pneus', 'Pneus'], ['freios', 'Freios'], ['luzes', 'Luzes'], ['retrovisores', 'Retrovisores'],
+  ['freios', 'Freios'], ['luzes', 'Luzes'], ['retrovisores', 'Retrovisores'],
   ['buzina', 'Buzina'], ['corrente', 'Corrente/relação'], ['bateria', 'Bateria'], ['documento', 'Documento (CRLV)'],
 ]
+export const ESTADO_PNEU: Record<string, string> = { bom: 'Bom', regular: 'Regular', ruim: 'Ruim', trocar: 'Trocar' }
+export const COMBUSTIVEL: Record<string, string> = { reserva: 'Reserva', '1/4': '1/4', '1/2': '1/2', '3/4': '3/4', cheio: 'Cheio' }
+export const ANEXO_VISTORIA: Record<string, string> = { foto: 'Foto', termo_presencial: 'Termo presencial assinado', orcamento: 'Orçamento / laudo', outro: 'Outro' }
 export const ACESSORIOS: [string, string][] = [
   ['capacete', 'Capacete'], ['bau', 'Baú'], ['chave_reserva', 'Chave reserva'], ['suporte_celular', 'Suporte de celular'],
 ]

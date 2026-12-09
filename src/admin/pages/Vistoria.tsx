@@ -4,20 +4,20 @@ import { enviarBlobDocumento, enviarDocumento, urlDocumento } from '../lib/arqui
 import { mensagemErro } from '../lib/erros'
 import { brl, dataHora, lerValor } from '../lib/formato'
 import { supabase } from '../lib/supabase'
-import { ACESSORIOS, CHECKLIST, POSICOES_FOTO } from '../lib/tipos'
+import { ACESSORIOS, CHECKLIST, ESTADO_PNEU, POSICOES_FOTO } from '../lib/tipos'
 import { Assinatura } from '../ui/Assinatura'
 import { Campo, Carregando, Modal, useAviso } from '../ui/base'
 
 export type VistoriaRow = {
   id: string; contrato_id: string; moto_id: string; tipo: 'entrega' | 'devolucao'; km: number; combustivel: string; checklist: Record<string, string>
-  acessorios: Record<string, boolean>; avarias: string; valor_avarias: number; assinatura_path: string | null; concluida: boolean; concluida_em: string | null
+  acessorios: Record<string, boolean>; pneu_dianteiro: string; pneu_traseiro: string; cliente_termo: string; avarias: string; valor_avarias: number; assinatura_path: string | null; concluida: boolean; concluida_em: string | null
 }
 type Foto = { id: string; posicao: string; arquivo_path: string; url?: string }
 
 const ESTADOS: [string, string][] = [['ok', 'OK'], ['atencao', 'Atenção'], ['ruim', 'Ruim']]
 
 // Vistoria de entrega (check-out) ou devolução (check-in).
-export function Vistoria({ contratoId, motoId, tipo, kmAtual, onFechar, onConcluida }: { contratoId: string; motoId: string; tipo: 'entrega' | 'devolucao'; kmAtual: number; onFechar: () => void; onConcluida: () => void }) {
+export function Vistoria({ contratoId, motoId, tipo, kmAtual, clienteNome = '', onFechar, onConcluida }: { contratoId: string; motoId: string; tipo: 'entrega' | 'devolucao'; kmAtual: number; clienteNome?: string; onFechar: () => void; onConcluida: () => void }) {
   const avisar = useAviso()
   const [v, setV] = useState<VistoriaRow | null>(null)
   const [fotos, setFotos] = useState<Foto[]>([])
@@ -49,7 +49,7 @@ export function Vistoria({ contratoId, motoId, tipo, kmAtual, onFechar, onConclu
         else data = r.data
       }
       if (!data) return
-      setV(data as VistoriaRow)
+      setV({ ...(data as VistoriaRow), cliente_termo: (data as VistoriaRow).cliente_termo || clienteNome })
       setValorAvarias(data.valor_avarias ? String(data.valor_avarias).replace('.', ',') : '')
       carregarFotos(data.id)
       if (tipo === 'devolucao') {
@@ -57,7 +57,7 @@ export function Vistoria({ contratoId, motoId, tipo, kmAtual, onFechar, onConclu
         setEntrega(e as VistoriaRow)
       }
     })()
-  }, [contratoId, motoId, tipo, kmAtual, avisar, carregarFotos])
+  }, [contratoId, motoId, tipo, kmAtual, clienteNome, avisar, carregarFotos])
 
   if (!v) return <Modal aberto onFechar={onFechar} titulo="Vistoria"><Carregando /></Modal>
   const bloqueada = v.concluida
@@ -67,6 +67,7 @@ export function Vistoria({ contratoId, motoId, tipo, kmAtual, onFechar, onConclu
     if (!v) return false
     const { error } = await supabase.from('vistorias').update({
       km: v.km, combustivel: v.combustivel, checklist: v.checklist, acessorios: v.acessorios, avarias: v.avarias,
+      pneu_dianteiro: v.pneu_dianteiro, pneu_traseiro: v.pneu_traseiro, cliente_termo: v.cliente_termo.trim(),
       valor_avarias: tipo === 'devolucao' ? lerValor(valorAvarias) ?? 0 : 0,
     }).eq('id', v.id)
     if (error) {
@@ -156,6 +157,11 @@ export function Vistoria({ contratoId, motoId, tipo, kmAtual, onFechar, onConclu
           <Campo rotulo="Combustível">{(p) => <select {...p} className="campo" value={v.combustivel} onChange={(e) => set({ combustivel: e.target.value })}><option value="">—</option><option value="reserva">Reserva</option><option value="1/4">1/4</option><option value="1/2">1/2</option><option value="3/4">3/4</option><option value="cheio">Cheio</option></select>}</Campo>
         </div>
 
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo rotulo="Pneu dianteiro">{(p) => <select {...p} className="campo" value={v.pneu_dianteiro} onChange={(e) => set({ pneu_dianteiro: e.target.value })}><option value="">—</option>{Object.entries(ESTADO_PNEU).map(([k, r]) => <option key={k} value={k}>{r}</option>)}</select>}</Campo>
+          <Campo rotulo="Pneu traseiro">{(p) => <select {...p} className="campo" value={v.pneu_traseiro} onChange={(e) => set({ pneu_traseiro: e.target.value })}><option value="">—</option>{Object.entries(ESTADO_PNEU).map(([k, r]) => <option key={k} value={k}>{r}</option>)}</select>}</Campo>
+        </div>
+
         <div>
           <p className="rotulo mb-3">Checklist</p>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -227,6 +233,8 @@ export function Vistoria({ contratoId, motoId, tipo, kmAtual, onFechar, onConclu
             <Campo rotulo="Valor das avarias (R$)" ajuda="Descontado da caução no encerramento.">{(p) => <input {...p} inputMode="decimal" className="campo" placeholder="0,00" value={valorAvarias} onChange={(e) => setValorAvarias(e.target.value)} />}</Campo>
           )}
         </div>
+
+        <Campo rotulo="Cliente no termo" ajuda="Nome de quem assina o termo de vistoria.">{(p) => <input {...p} className="campo" maxLength={120} value={v.cliente_termo} onChange={(e) => set({ cliente_termo: e.target.value })} />}</Campo>
 
         {!bloqueada && (
           <div>

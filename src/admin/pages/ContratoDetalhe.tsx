@@ -524,7 +524,7 @@ export default function ContratoDetalhe() {
         )}
       </Modal>
       {vistoria && (
-        <Vistoria contratoId={id} motoId={ct.moto.id} tipo={vistoria} kmAtual={ct.moto.km_atual} onFechar={() => { setVistoria(null); carregar() }} onConcluida={() => { setVistoria(null); carregar() }} />
+        <Vistoria contratoId={id} motoId={ct.moto.id} tipo={vistoria} kmAtual={ct.moto.km_atual} clienteNome={ct.cliente.nome} onFechar={() => { setVistoria(null); carregar() }} onConcluida={() => { setVistoria(null); carregar() }} />
       )}
       {janela === 'renegociar' && (
         <Renegociar ct={ct} emAberto={cobs.filter((c) => c.tipo === 'parcela' && c.status === 'pendente' && c.valor_pago === 0).length} vencidas={cobs.filter((c) => c.tipo === 'parcela' && c.status === 'vencida' && c.valor_pago === 0).length}
