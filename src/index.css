@@ -288,3 +288,20 @@ a,button{touch-action:manipulation}
 .vl-cp-faixa-btn{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;background:#5eead4;color:#04211e;font-weight:900;font-size:14px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
 .vl-cp-faixa-btn::after{content:"→"}
 @media (min-width:640px){.vl-cp-faixa{padding:18px 22px}.vl-cp-faixa-btn{flex:0 0 auto}}
+
+/* ---------- Especial de Natal ---------- */
+.vl-luzes{position:absolute;left:0;right:0;bottom:-9px;height:16px;display:flex;justify-content:space-between;padding:0 6px;pointer-events:none;overflow:hidden}
+.vl-luzes::before{content:"";position:absolute;left:0;right:0;top:2px;height:6px;border-bottom:1.5px solid rgba(227,168,43,.55);border-radius:0 0 50% 50%/0 0 100% 100%}
+.vl-luzes span{position:relative;top:5px;width:7px;height:10px;border-radius:50% 50% 45% 45%;background:#e23b3b;box-shadow:0 0 8px 1px currentColor;color:#e23b3b;animation:vl-pisca 1.8s ease-in-out infinite}
+.vl-luzes span:nth-child(4n+2){background:#f6cc5c;color:#f6cc5c}
+.vl-luzes span:nth-child(4n+3){background:#3fbf6b;color:#3fbf6b}
+.vl-luzes span:nth-child(4n+4){background:#f8f4ea;color:#f8f4ea}
+.vl-luzes span:nth-child(n+21){display:none}
+@media (min-width:768px){.vl-luzes span:nth-child(n+21){display:block}}
+@keyframes vl-pisca{0%,100%{opacity:1}50%{opacity:.35}}
+.vl-selo-natal{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:800;letter-spacing:.04em;color:#fff;background:linear-gradient(90deg,#9e1b1b,#c62828 45%,#9e1b1b);border:1px solid rgba(246,204,92,.6);box-shadow:0 6px 24px -8px rgba(198,40,40,.7)}
+.vl-selo-natal svg{color:var(--color-gold-light)}
+.vl-natal{background:radial-gradient(120% 90% at 50% 0%,rgba(158,27,27,.35),transparent 60%),linear-gradient(180deg,#0b0b0c,#070707)}
+.vl-natal-brilho{position:absolute;inset:auto -20% -60% -20%;height:80%;background:radial-gradient(closest-side,rgba(227,168,43,.18),transparent);pointer-events:none}
+.vl-natal-arvore{filter:drop-shadow(0 8px 24px rgba(246,204,92,.25))}
+@media (prefers-reduced-motion:reduce){.vl-luzes span{animation:none}}

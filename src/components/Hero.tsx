@@ -3,6 +3,7 @@ import { ArrowDown, ArrowRight } from 'lucide-react'
 import { useRef } from 'react'
 import { config } from '../config'
 import { motos } from '../data/motos'
+import { NATAL, SeloNatal } from './Natal'
 
 const palavra = {
   hidden: { opacity: 0, y: '0.5em', filter: 'blur(6px)' },
@@ -60,6 +61,11 @@ export function Hero() {
           variants={{ hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.25 } } }}
           className="flex max-w-4xl flex-col gap-7"
         >
+          {NATAL && (
+            <motion.span variants={palavra} className="self-start">
+              <SeloNatal />
+            </motion.span>
+          )}
           <motion.span variants={palavra} className="inline-flex items-center gap-2.5 self-start rounded-full border border-white/15 bg-ink/50 px-4 py-2 text-[13px] font-bold backdrop-blur">
             <span className="relative flex size-2.5">
               <span className="absolute inset-0 animate-ping rounded-full bg-ok/70" />

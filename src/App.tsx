@@ -21,6 +21,7 @@ import { SemConsulta } from './components/SemConsulta'
 import { Solicitacao } from './components/Solicitacao'
 import { Venda } from './components/Venda'
 import { Olx } from './components/Olx'
+import { EspecialNatal, NATAL, Neve } from './components/Natal'
 import { WhatsAppFloat } from './components/WhatsAppFloat'
 import { carregarConteudo, conteudo } from './lib/conteudo'
 
@@ -57,6 +58,7 @@ export default function App() {
         <main>
           <Hero />
           <AvisoDemo />
+          {NATAL && <EspecialNatal />}
           <Frota />
           <Disponibilidade />
           <Planos />
@@ -71,6 +73,7 @@ export default function App() {
         </main>
         <Footer />
         <WhatsAppFloat />
+        {NATAL && <Neve />}
         <MotoDetalhes motoId={motoAberta} onClose={fecharMoto} onAlugar={(id) => alugar({ motoId: id })} />
         <Solicitacao key={solicitacao.vez} open={solicitacao.aberta} onClose={fecharSolicitacao} inicial={solicitacao.pre} />
         <Legal qual={legal} onClose={fecharLegal} />

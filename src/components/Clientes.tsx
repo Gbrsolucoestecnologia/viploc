@@ -5,8 +5,8 @@ import { SectionHeading } from './SectionHeading'
 
 // Posts "Mais um cliente satisfeito".
 const fotos = [
-  { src: '/img/cliente-cg160.webp', alt: 'Cliente VIPLOC recebendo a Honda CG 160 Start vermelha na loja' },
-  { src: '/img/cliente-bros.webp', alt: 'Cliente VIPLOC recebendo a Honda Bros vermelha na loja' },
+  { src: '/img/cliente-cg160-2.webp', alt: 'Cliente VIPLOC recebendo a Honda CG 160 Start vermelha na loja' },
+  { src: '/img/cliente-bros-2.webp', alt: 'Cliente VIPLOC recebendo a Honda Bros vermelha na loja' },
 ]
 
 export function Clientes() {
