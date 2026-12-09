@@ -8,6 +8,7 @@ import { MENU } from './menu'
 import { Dicas } from './Dicas'
 import { Notificacoes } from './Notificacoes'
 import { Tutorial } from '../ui/Tutorial'
+import { BotaoTema } from '../ui/BotaoTema'
 
 export function Shell() {
   const { perfil, pode, sair } = useAuth()
@@ -52,7 +53,7 @@ export function Shell() {
   return (
     <div className="min-h-dvh bg-fundo">
       {/* Sidebar (desktop) */}
-      <aside className={`nao-imprimir fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-borda bg-painel transition-[width] lg:flex ${recolhida ? 'w-[76px]' : 'w-[248px]'}`}>
+      <aside className={`tema-escuro nao-imprimir fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-borda bg-painel transition-[width] lg:flex ${recolhida ? 'w-[76px]' : 'w-[248px]'}`}>
         <div className={`flex h-[68px] items-center border-b border-borda ${recolhida ? 'justify-center' : 'px-5'}`}>
           <img src={recolhida ? '/img/emblema.webp' : '/img/logo-viploc-600.webp'} alt="VIP LOC" className={recolhida ? 'h-9 w-auto' : 'h-9 w-auto'} />
         </div>
@@ -90,6 +91,7 @@ export function Shell() {
             <kbd className="ml-auto hidden rounded border border-borda-2 px-1.5 text-[11px] sm:block">Ctrl K</kbd>
           </button>
           <div className="ml-auto flex shrink-0 items-center gap-1">
+            <BotaoTema />
             <Dicas />
             <Notificacoes />
             <div className="hidden text-right sm:block">
@@ -123,7 +125,7 @@ export function Shell() {
       {/* Menu completo (celular) */}
       {menuMovel && (
         <div className="fixed inset-0 z-50 bg-black/70 lg:hidden" onMouseDown={(e) => e.target === e.currentTarget && setMenuMovel(false)}>
-          <div className="flex h-full w-[min(86vw,320px)] flex-col border-r border-borda bg-painel">
+          <div className="tema-escuro flex h-full w-[min(86vw,320px)] flex-col border-r border-borda bg-painel">
             <div className="flex h-[68px] items-center justify-between border-b border-borda px-4">
               <img src="/img/logo-viploc-600.webp" alt="VIP LOC" className="h-9 w-auto" />
               <button type="button" onClick={() => setMenuMovel(false)} aria-label="Fechar menu" className="flex size-11 items-center justify-center rounded-xl text-cinza">
@@ -131,7 +133,8 @@ export function Shell() {
               </button>
             </div>
             <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">{itens.map((m) => link(m, false))}</nav>
-            <div className="border-t border-borda p-4 text-[13px] text-cinza-2">
+            <div className="border-t border-borda px-4 pt-4"><BotaoTema completo /></div>
+            <div className="p-4 text-[13px] text-cinza-2">
               {perfil?.nome} · {PERFIS[perfil?.perfil ?? '']}
             </div>
           </div>

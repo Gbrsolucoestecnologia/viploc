@@ -4,6 +4,7 @@ import './admin.css'
 import { Shell } from './layout/Shell'
 import { AuthProvider, useAuth, type Modulo } from './lib/auth'
 import { supabaseConfigurado } from './lib/supabase'
+import { useTemaPainel } from './lib/tema'
 import { Carregando, ProvedoresUI } from './ui/base'
 import { Login, RedefinirSenha } from './pages/Login'
 
@@ -83,6 +84,7 @@ const pagina = (modulo: Modulo, el: ReactNode) => (
 
 export default function AdminApp() {
   useCabecalhoAdmin()
+  useTemaPainel()
   if (!supabaseConfigurado) return <SemConfiguracao />
   return (
     <AuthProvider>

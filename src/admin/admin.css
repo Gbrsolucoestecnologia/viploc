@@ -25,6 +25,57 @@
   --radius-cartao: 14px;
 }
 
+/* Tema claro: ativado pelo botão do topo (data-tema="claro" no <html>).
+   Menu lateral e tela de login continuam escuros (.tema-escuro), por causa da logo. */
+:root[data-tema='claro'] {
+  --color-fundo: #f3f1ec;
+  --color-painel: #ffffff;
+  --color-painel-2: #f7f5f0;
+  --color-borda: #e5e0d4;
+  --color-borda-2: #d5cdbb;
+  --color-ouro: #a67c0a;
+  --color-ouro-claro: #8a6508;
+  --color-ouro-escuro: #6f5106;
+  --color-branco: #16140f;
+  --color-cinza: #45423b;
+  --color-cinza-2: #6b675d;
+  --color-ok: #15803d;
+  --color-alerta: #b45309;
+  --color-erro: #dc2626;
+  --color-info: #2563eb;
+  color-scheme: light;
+}
+/* Sobreposições "bg-white/x" (hover) viram sombra escura no tema claro. */
+:root[data-tema='claro'] [class*='bg-white/'] {
+  --color-white: #000;
+}
+/* Etiquetas escuras sobre fotos continuam com texto branco. */
+:root[data-tema='claro'] [class*='bg-black/']:not(.fixed) {
+  --color-branco: #fff;
+  color: #fff;
+}
+:root[data-tema='claro'] .tema-escuro,
+.tema-escuro {
+  --color-fundo: #080808;
+  --color-painel: #121212;
+  --color-painel-2: #181818;
+  --color-borda: #1e1e1e;
+  --color-borda-2: #2a2a2a;
+  --color-ouro: #d4af37;
+  --color-ouro-claro: #f5d97a;
+  --color-ouro-escuro: #a8841f;
+  --color-branco: #ffffff;
+  --color-cinza: #bdbdbd;
+  --color-cinza-2: #8a8a8a;
+  --color-white: #fff;
+  color: var(--color-branco);
+  color-scheme: dark;
+}
+:root[data-tema='claro'] .cartao,
+:root[data-tema='claro'] .botao-sec {
+  box-shadow: 0 1px 2px rgba(30, 24, 10, 0.06);
+}
+
 @layer base {
   html,
   body {
@@ -41,6 +92,11 @@
   select,
   textarea {
     color-scheme: dark;
+  }
+  :root[data-tema='claro'] input,
+  :root[data-tema='claro'] select,
+  :root[data-tema='claro'] textarea {
+    color-scheme: light;
   }
   ::selection {
     background: var(--color-ouro);
@@ -135,7 +191,7 @@
 /* Skeleton loading */
 @utility esqueleto {
   border-radius: 8px;
-  background: linear-gradient(90deg, #161616 0%, #222 40%, #161616 80%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-branco) 6%, transparent) 0%, color-mix(in srgb, var(--color-branco) 12%, transparent) 40%, color-mix(in srgb, var(--color-branco) 6%, transparent) 80%);
   background-size: 200% 100%;
   animation: esqueleto 1.2s ease-in-out infinite;
 }

@@ -8,7 +8,7 @@ import { emailValido } from '../lib/validacao'
 
 function Moldura({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-fundo bg-[radial-gradient(60%_50%_at_50%_0%,rgba(212,175,55,0.12),transparent)] px-4 py-10">
+    <div className="tema-escuro flex min-h-dvh flex-col items-center justify-center bg-fundo bg-[radial-gradient(60%_50%_at_50%_0%,rgba(212,175,55,0.12),transparent)] px-4 py-10">
       <img src="/img/logo-viploc.webp" alt="VIP LOC — Locação de Motos" width={1118} height={360} className="mb-8 w-[min(70vw,300px)]" />
       <div className="w-full max-w-sm rounded-2xl border border-ouro/30 bg-painel p-6 shadow-[0_30px_80px_-30px_rgba(212,175,55,0.35)] sm:p-8">{children}</div>
       <a href="/" className="mt-6 text-[13px] text-cinza-2 hover:text-ouro">← Voltar ao site</a>
