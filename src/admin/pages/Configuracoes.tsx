@@ -147,7 +147,7 @@ function Modelos() {
         ))}
       </ul>
       <fieldset disabled={!pode('configuracoes', 'editar')} className="cartao flex flex-col gap-3 p-5">
-        <p className="text-[13px] text-cinza-2">Linhas com <code>## </code> viram títulos. Variáveis: <code className="text-ouro-claro">{'{{cliente.nome}} {{cliente.cpf}} {{moto.placa}} {{moto.chassi}} {{contrato.numero}} {{contrato.valor_periodo}} {{contrato.caucao}} {{contrato.valor_residual}} {{empresa.razao_social}} {{empresa.cnpj}} {{data.hoje}}'}</code> e outras.</p>
+        <p className="text-[13px] text-cinza-2">Linhas com <code># </code> e <code>## </code> viram títulos; linhas com <code>| Rótulo | valor |</code> viram tabela (<code>|# Faixa|</code> cria a faixa preta); <code>[[assinatura|Papel|Nome|Papel|Nome]]</code> cria as assinaturas. Variáveis: <code className="text-ouro-claro">{'{{cliente.nome}} {{cliente.cpf}} {{moto.placa}} {{moto.chassi}} {{contrato.numero}} {{contrato.valor_periodo}} {{contrato.caucao}} {{contrato.valor_residual}} {{contrato.valor_periodo_extenso}} {{contrato.num_periodos_extenso}} {{contrato.unidades}} {{contrato.ultimo_vencimento}} {{empresa.razao_social}} {{empresa.cnpj}} {{data.hoje}}'}</code> e outras.</p>
         <textarea aria-label={`Texto do modelo ${atual?.titulo}`} className="campo min-h-[420px] font-mono text-[13px] leading-relaxed" value={texto} onChange={(e) => setTexto(e.target.value)} />
         <div className="flex items-center justify-between gap-3">
           <span className="text-[12px] text-cinza-2">Atualizado em {dataHora(atual?.atualizado_em)}</span>

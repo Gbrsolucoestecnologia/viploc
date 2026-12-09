@@ -1,5 +1,5 @@
 import { enviarBlobDocumento } from './arquivos'
-import { brl, cpf, data, placa, telefone } from './formato'
+import { brl, brlExtenso, cpf, data, numExtenso, placa, somarDias, telefone } from './formato'
 import { baixarPdf, cabecalhoPdf, novoPdf, rodapePdf, textoPdf } from './pdf'
 import { supabase } from './supabase'
 import { FORMA_PAGAMENTO, MODALIDADE, PERIODICIDADE } from './tipos'
@@ -8,7 +8,7 @@ import { configuracoes, preencher } from './whatsapp'
 export type DadosContrato = {
   id: string; numero: string; modalidade: string; caucao: number; valor_periodo: number; periodicidade: string; num_periodos: number
   data_inicio: string; primeiro_vencimento: string; valor_residual: number; km_semana_limite: number | null; multa_percentual: number; juros_dia_percentual: number
-  cliente: { nome: string; cpf: string; rg: string; telefone: string; email: string; endereco: string; numero: string; bairro: string; cidade: string; uf: string; cnh_numero: string; cnh_categoria: string; cnh_validade: string | null }
+  cliente: { nome: string; cpf: string; rg: string; data_nascimento?: string | null; cep?: string; complemento?: string; telefone: string; email: string; endereco: string; numero: string; bairro: string; cidade: string; uf: string; cnh_numero: string; cnh_categoria: string; cnh_validade: string | null }
   moto: { placa: string; marca: string; modelo: string; ano_modelo: number | null; ano_fabricacao: number | null; cor: string; renavam: string; chassi: string; km_atual: number }
 }
 
@@ -34,7 +34,47 @@ export async function variaveis(ct: DadosContrato, extra: Record<string, string>
     'contrato.valor_residual': brl(ct.valor_residual), 'contrato.km_semana': ct.km_semana_limite ? `${ct.km_semana_limite} km` : 'sem limite',
     'contrato.multa': String(ct.multa_percentual).replace('.', ','), 'contrato.juros': String(ct.juros_dia_percentual).replace('.', ','),
     'data.hoje': new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza', day: '2-digit', month: 'long', year: 'numeric' }),
+    ...extrasContrato(ct, e),
     ...extra,
+  }
+}
+
+const UNIDADE: Record<string, [string, string, string]> = {
+  semanal: ['semana', 'semanas', 'semanais'], quinzenal: ['quinzena', 'quinzenas', 'quinzenais'], mensal: ['mês', 'meses', 'mensais'],
+}
+const DIAS: Record<string, number> = { semanal: 7, quinzenal: 14 }
+
+function cnpjFmt(v: string) {
+  const d = (v || '').replace(/\D/g, '')
+  return d.length === 14 ? d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5') : v || '[CNPJ]'
+}
+function cepFmt(v?: string) {
+  const d = (v || '').replace(/\D/g, '')
+  return d.length === 8 ? `${d.slice(0, 5)}-${d.slice(5)}` : v || '—'
+}
+function ultimoVencimento(ct: DadosContrato) {
+  if (!ct.primeiro_vencimento || !ct.num_periodos) return '—'
+  const n = ct.num_periodos - 1
+  if (DIAS[ct.periodicidade]) return data(somarDias(ct.primeiro_vencimento, DIAS[ct.periodicidade] * n))
+  const [a, m, d] = ct.primeiro_vencimento.split('-').map(Number)
+  const alvo = new Date(Date.UTC(a, m - 1 + n, 1))
+  const fim = new Date(Date.UTC(alvo.getUTCFullYear(), alvo.getUTCMonth() + 1, 0)).getUTCDate()
+  alvo.setUTCDate(Math.min(d, fim))
+  return data(alvo.toISOString().slice(0, 10))
+}
+
+// Variáveis extras do contrato padrão da VIP LOC (valores por extenso, unidades, datas).
+function extrasContrato(ct: DadosContrato, e: Record<string, string>): Record<string, string> {
+  const c = ct.cliente
+  const [un, plural, adj] = UNIDADE[ct.periodicidade] ?? UNIDADE.semanal
+  return {
+    'empresa.nome_fantasia': e.nome_fantasia || 'VIPLOC', 'empresa.cnpj': cnpjFmt(e.cnpj), 'empresa.telefone': e.telefones || '—',
+    'empresa.email': e.email || '—',
+    'cliente.nascimento': data(c.data_nascimento), 'cliente.cep': cepFmt(c.cep),
+    'cliente.endereco': [[c.endereco, c.numero].filter(Boolean).join(', '), c.complemento, c.bairro, `${c.cidade}/${c.uf}`].filter(Boolean).join(', '),
+    'contrato.valor_periodo_extenso': brlExtenso(ct.valor_periodo), 'contrato.caucao_extenso': brlExtenso(ct.caucao),
+    'contrato.valor_residual_extenso': brlExtenso(ct.valor_residual), 'contrato.num_periodos_extenso': numExtenso(ct.num_periodos),
+    'contrato.unidade': un, 'contrato.unidades': plural, 'contrato.parcelas': adj, 'contrato.ultimo_vencimento': ultimoVencimento(ct),
   }
 }
 
@@ -44,7 +84,8 @@ async function montarPdf(tipoModelo: string, vars: Record<string, string>, titul
   const doc = await novoPdf()
   const y = await cabecalhoPdf(doc, titulo || modelo.titulo, vars['contrato.numero'])
   textoPdf(doc, preencher(modelo.conteudo, vars), y + 2)
-  rodapePdf(doc, `${vars['empresa.razao_social']} · ${titulo || modelo.titulo}`)
+  const emitido = new Date().toLocaleString('pt-BR', { timeZone: 'America/Fortaleza', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  rodapePdf(doc, `${titulo || modelo.titulo} ${vars['contrato.numero'] ?? ''} · ${vars['empresa.razao_social']} · emitido em ${emitido}`)
   return doc
 }
 
