@@ -2,7 +2,7 @@
 // Sem Supabase configurado, ou se a chamada falhar, o site usa os dados fixos
 // de src/config.ts e src/data/*.ts — nada quebra.
 import { atualizarLinks, config } from '../config'
-import { motos, type Moto } from '../data/motos'
+import { midiasFrota, motos, type Moto } from '../data/motos'
 
 const URL_SB = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const CHAVE = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -36,6 +36,8 @@ export const conteudo = {
 
 export const urlMidia = (caminho: string) => (/^https?:|^\//.test(caminho) ? caminho : `${URL_SB}/storage/v1/object/public/site/${caminho}`)
 
+const ESTRUTURA_PADRAO = [...config.estrutura]
+
 function aplicar(d: Publico) {
   const c = d.config ?? {}
   if (typeof c.intro_ativa === 'boolean') conteudo.introAtiva = c.intro_ativa
@@ -63,7 +65,19 @@ function aplicar(d: Publico) {
 
   const estrutura = d.midias.filter((m) => m.secao === 'estrutura' && m.tipo === 'imagem')
   if (estrutura.length) {
-    config.estrutura = estrutura.map((m, i) => ({ titulo: m.legenda || (i === 0 ? 'Fachada' : 'Nossa estrutura'), foto: urlMidia(m.arquivo), alt: m.legenda || 'Estrutura da loja VIPLOC Motos' }))
+    const fotos = estrutura.map((m, i) => ({ titulo: m.legenda || (i === 0 ? 'Fachada' : 'Nossa estrutura'), foto: urlMidia(m.arquivo), alt: m.legenda || 'Estrutura da loja VIPLOC Motos' }))
+    // Completa até 4 espaços com os lugares reservados, para manter o mosaico.
+    const reservados = ESTRUTURA_PADRAO.filter((e) => !e.foto).slice(0, Math.max(0, 4 - fotos.length))
+    config.estrutura = [...fotos, ...reservados]
+  }
+  const frota = d.midias.filter((m) => m.secao === 'galeria')
+  if (frota.length) {
+    midiasFrota.splice(0, midiasFrota.length, ...frota.map((m) => ({
+      tipo: m.tipo === 'video' ? ('video' as const) : ('foto' as const),
+      src: urlMidia(m.arquivo),
+      capa: m.miniatura ? urlMidia(m.miniatura) : m.tipo === 'imagem' ? urlMidia(m.arquivo) : undefined,
+      legenda: m.legenda || 'Frota VIPLOC',
+    })))
   }
   const clientes = d.midias.filter((m) => m.secao === 'clientes' && m.tipo === 'imagem')
   if (clientes.length) conteudo.clientes = clientes.map((m) => ({ src: urlMidia(m.arquivo), alt: m.legenda || 'Cliente VIPLOC recebendo a moto na loja' }))

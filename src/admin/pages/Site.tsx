@@ -21,7 +21,7 @@ type Conteudo = {
 type Midia = { id: string; tipo: 'imagem' | 'video'; secao: string; arquivo_path: string; miniatura_path: string | null; legenda: string; ordem: number; ativo: boolean }
 type Aba = 'conteudo' | 'galeria' | 'vitrine'
 
-const SECOES: [string, string][] = [['estrutura', 'Fachada e estrutura'], ['clientes', 'Clientes satisfeitos'], ['galeria', 'Galeria geral']]
+const SECOES: [string, string][] = [['estrutura', 'Fachada e estrutura'], ['clientes', 'Clientes satisfeitos'], ['galeria', 'Nossa frota (fotos e vídeos)']]
 
 export default function Site() {
   const [aba, setAba] = useState<Aba>('conteudo')
@@ -120,7 +120,7 @@ function ConteudoSite() {
           <Campo rotulo="Subtítulo">{(p) => <textarea {...p} rows={3} className="campo resize-none" value={c.hero.subtitulo} onChange={(e) => set({ hero: { ...c.hero, subtitulo: e.target.value } })} />}</Campo>
           <div className="flex items-center gap-4">
             <div className="aspect-video w-40 shrink-0 overflow-hidden rounded-xl border border-borda-2 bg-painel-2">
-              {c.hero.imagem ? <img src={urlPublica(c.hero.imagem)} alt="Imagem do banner" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center p-2 text-center text-[12px] text-cinza-2">Usando a foto da fachada</span>}
+              <img src={c.hero.imagem ? urlPublica(c.hero.imagem) : '/img/fachada-loja.webp'} alt={c.hero.imagem ? 'Imagem do banner' : 'Foto padrão do banner (fachada)'} className="h-full w-full object-cover" />
             </div>
             <div className="flex flex-col gap-2">
               <input ref={imagem} type="file" accept="image/*,video/mp4" className="hidden" onChange={(e) => trocarImagem(e.target.files?.[0])} />
@@ -236,7 +236,8 @@ function Galeria() {
     if (!r.ok) return
     const { error } = await supabase.from('site_midias').delete().eq('id', m.id)
     if (error) return avisar('erro', mensagemErro(error))
-    await supabase.storage.from('site').remove([m.arquivo_path, ...(m.miniatura_path ? [m.miniatura_path] : [])])
+    const doStorage = [m.arquivo_path, m.miniatura_path].filter((p): p is string => !!p && !p.startsWith('/'))
+    if (doStorage.length) await supabase.storage.from('site').remove(doStorage)
     carregar()
   }
 
@@ -278,7 +279,7 @@ function Galeria() {
               onDrop={(e) => { e.preventDefault(); soltarSobre(m.id) }}
               className={`cartao flex flex-col overflow-hidden ${m.ativo ? '' : 'opacity-50'} ${podeEditar ? 'cursor-grab active:cursor-grabbing' : ''}`}
             >
-              <div className="relative aspect-[4/3] bg-painel-2">
+              <div className="relative aspect-[4/3] shrink-0 overflow-hidden bg-painel-2 [&>img]:absolute [&>img]:inset-0 [&>video]:absolute [&>video]:inset-0">
                 {m.tipo === 'video' ? (
                   <>
                     {m.miniatura_path ? <img src={urlPublica(m.miniatura_path)} alt="" className="h-full w-full object-cover" /> : <video src={urlPublica(m.arquivo_path)} muted className="h-full w-full object-cover" />}

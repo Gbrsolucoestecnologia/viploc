@@ -112,4 +112,5 @@ export async function enviarMidia(pasta: string, arquivo: File): Promise<{ camin
   throw new Error('Envie imagens (JPG, PNG, WebP) ou vídeos MP4.')
 }
 
-export const urlPublica = (caminho: string) => supabase.storage.from('site').getPublicUrl(caminho).data.publicUrl
+// Caminhos que começam com "/" são arquivos que já vêm com o site (pasta public).
+export const urlPublica = (caminho: string) => (caminho.startsWith('/') ? caminho : supabase.storage.from('site').getPublicUrl(caminho).data.publicUrl)
