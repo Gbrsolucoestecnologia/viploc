@@ -11,8 +11,6 @@ let name='Convidado especial';
 function setName(el,t){el.textContent='';el.classList.toggle('long',t.length>14);t.split(' & ').forEach((x,i)=>{if(i)el.append(document.createElement('br'));const sp=document.createElement('span');sp.textContent=(i?'& ':'')+x;el.append(sp)})}
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
-  if(h==='gerar'){$('#gen').classList.add('on');renderGen();return}
-  $('#gen').classList.remove('on');
   const n=(dec(h)||document.body.dataset.nome||'').replace(/\s*\+\s*/g,' & ').replace(/\s+e\s+/i,' & ').trim();name=n||'Convidado especial';
   const pl=/ & /.test(n);
   document.body.classList.toggle('anon',!n);
@@ -24,27 +22,6 @@ function route(){
   $('#rsvp').href='https://wa.me/5585992718458?text='+encodeURIComponent(msg);
 }
 addEventListener('hashchange',route);
-
-/* ---------- generator ---------- */
-function getBase(){try{return localStorage.getItem('vl-base')||'https://claude.ai/artifact/DziPEgLB6JLKJnawLWie4w'}catch(e){return 'https://claude.ai/artifact/DziPEgLB6JLKJnawLWie4w'}}
-function renderGen(){
-  const bi=$('#base');if(!bi.value)bi.value=getBase();
-  const base=bi.value.trim().split('#')[0];
-  const list=$('#names').value.split('\n').map(s=>s.trim()).filter(Boolean);
-  const out=$('#out');out.innerHTML='';
-  list.forEach(n=>{
-    const link=(base||'[cole o link acima]')+'#'+enc(n);
-    const row=document.createElement('div');row.className='row';
-    const d=document.createElement('div');const b=document.createElement('b');b.textContent=n;const c=document.createElement('code');c.textContent=link;d.append(b,c);
-    const cp=document.createElement('button');cp.className='btn ghost';cp.textContent='Copiar link';
-    cp.onclick=()=>{navigator.clipboard?.writeText(link).then(()=>{cp.textContent='Copiado ✓';setTimeout(()=>cp.textContent='Copiar link',1500)}).catch(()=>{cp.textContent='Selecione e copie'})};
-    const wa=document.createElement('a');wa.className='btn';wa.target='_blank';wa.rel='noopener';wa.textContent='WhatsApp';
-    wa.href='https://wa.me/?text='+encodeURIComponent(`${n}, você é nosso convidado especial para a inauguração da VIP Loc! Abra seu convite: ${link}`);
-    row.append(d,cp,wa);out.append(row);
-  });
-}
-$('#base').addEventListener('input',e=>{try{localStorage.setItem('vl-base',e.target.value)}catch(_){}renderGen()});
-$('#names').addEventListener('input',renderGen);
 
 /* ---------- canvas fx ---------- */
 const cv=$('#fx'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
