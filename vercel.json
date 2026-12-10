@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/((?!img/|video/|chat/|assets/|robots.txt|sitemap.xml).*)",
+      "source": "/((?!img/|video/|chat/|assets/|c/|robots.txt|sitemap.xml).*)",
       "destination": "/index.html"
     }
   ],
@@ -13,6 +13,19 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/c/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
         },
         {
           "key": "Cache-Control",
