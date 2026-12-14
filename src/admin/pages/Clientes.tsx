@@ -7,7 +7,7 @@ import { data, dataHora, soDigitos, telefone } from '../lib/formato'
 import { supabase } from '../lib/supabase'
 import { INTERESSE, STATUS_CLIENTE, STATUS_LEAD } from '../lib/tipos'
 import { linkWhatsApp } from '../lib/whatsapp'
-import { Abas, Cabecalho, SeloStatus, useAviso } from '../ui/base'
+import { Abas, Cabecalho, Selo, SeloStatus, useAviso } from '../ui/base'
 import { WhatsIcone } from '../ui/icones'
 import { aplicarConsulta, Tabela, type Consulta } from '../ui/Tabela'
 import { ClienteForm, type Cliente } from './ClienteForm'
@@ -22,14 +22,15 @@ export default function Clientes() {
   const ir = useNavigate()
   const [params, setParams] = useSearchParams()
   const [aba, setAba] = useState<'clientes' | 'leads'>(params.get('aba') === 'leads' ? 'leads' : 'clientes')
-  const [status, setStatus] = useState('')
+  const [status, setStatus] = useState(params.get('pendente') === '1' ? 'pendente' : '')
   const [statusLead, setStatusLead] = useState('abertos')
   const [novo, setNovo] = useState(params.get('novo') === '1')
   const [versao, setVersao] = useState(0)
 
   async function buscarClientes(c: Consulta) {
-    let q = supabase.from('clientes').select('id,nome,cpf_mascarado,telefone,email,status,cnh_validade,aplicativos,criado_em', { count: 'exact' }).is('excluido_em', null)
-    if (status) q = q.eq('status', status)
+    let q = supabase.from('clientes').select('id,nome,cpf_mascarado,telefone,email,status,cnh_validade,aplicativos,criado_em,cadastro_pendente,origem', { count: 'exact' }).is('excluido_em', null)
+    if (status === 'pendente') q = q.eq('cadastro_pendente', true)
+    else if (status) q = q.eq('status', status)
     if (c.busca) {
       const b = limpar(c.busca)
       const d = soDigitos(b)
@@ -78,11 +79,12 @@ export default function Clientes() {
             filtros={
               <select aria-label="Filtrar por situação" className="campo w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
                 <option value="">Todas as situações</option>
+                <option value="pendente">Cadastro a finalizar (chat do site)</option>
                 {Object.entries(STATUS_CLIENTE).map(([k, [r]]) => <option key={k} value={k}>{r}</option>)}
               </select>
             }
             colunas={[
-              { chave: 'nome', titulo: 'Nome', ordenar: 'nome', mobile: 'titulo', render: (l) => <span className="font-semibold">{l.nome}</span> },
+              { chave: 'nome', titulo: 'Nome', ordenar: 'nome', mobile: 'titulo', render: (l) => <span className="flex flex-wrap items-center gap-2"><span className="font-semibold">{l.nome}</span>{l.cadastro_pendente && <Selo tom="alerta">Finalizar cadastro</Selo>}</span> },
               { chave: 'cpf', titulo: 'CPF', render: (l) => <span className="tabular-nums text-cinza">{l.cpf_mascarado}</span>, mobile: 'sub' },
               { chave: 'tel', titulo: 'Telefone', render: (l) => telefone(l.telefone) },
               { chave: 'apps', titulo: 'Aplicativos', render: (l) => <span className="text-cinza">{l.aplicativos.join(', ') || '—'}</span> },

@@ -11,7 +11,7 @@ export type Cliente = {
   cep: string; endereco: string; numero: string; complemento: string; bairro: string; cidade: string; uf: string
   profissao: string; aplicativos: string[]; cnh_numero: string; cnh_categoria: string; cnh_validade: string | null
   referencia_nome: string; referencia_telefone: string; status: string; motivo_bloqueio: string; consentimento_lgpd_em: string | null
-  observacoes: string; criado_em: string
+  observacoes: string; criado_em: string; cadastro_pendente: boolean; origem: string
 }
 
 const VAZIO = {
@@ -65,6 +65,8 @@ export function ClienteForm({ aberto, cliente, onFechar, onSalvo }: { aberto: bo
       cnh_categoria: f.cnh_categoria.toUpperCase(), cnh_validade: f.cnh_validade || null, referencia_nome: f.referencia_nome,
       referencia_telefone: soDigitos(f.referencia_telefone), observacoes: f.observacoes,
       ...(f.consentimento && !cliente?.consentimento_lgpd_em ? { consentimento_lgpd_em: new Date().toISOString() } : {}),
+      // Pré-cadastro do chat: some do alerta quando CNH e endereço forem preenchidos.
+      ...(cliente?.cadastro_pendente && f.cnh_numero && f.cnh_categoria && f.cnh_validade && f.endereco ? { cadastro_pendente: false } : {}),
     }
     const r = cliente
       ? await supabase.from('clientes').update(dados).eq('id', cliente.id).select('id').single()

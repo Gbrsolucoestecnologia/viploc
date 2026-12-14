@@ -27,8 +27,8 @@ export const termosDeUso = {
 export const privacidade = {
   titulo: 'Política de privacidade',
   paragrafos: [
-    'Este site não guarda seus dados. As informações que você preenche no formulário são usadas só para montar a mensagem que você mesmo envia pelo WhatsApp da VIPLOC.',
-    'O CPF é conferido no próprio formulário e vai na mensagem só de forma parcial (por exemplo ***.456.789-**). O número completo pode ser pedido pela equipe no atendimento, para validar a documentação.',
+    'As informações do formulário de solicitação são usadas para montar a mensagem que você mesmo envia pelo WhatsApp da VIPLOC. No formulário, o CPF vai na mensagem só de forma parcial (por exemplo ***.456.789-**).',
+    'Quando você faz o pré-atendimento com o atendente virtual do site e informa nome, CPF e WhatsApp, esses dados ficam guardados no cadastro da VIPLOC, com acesso restrito à equipe, para entrarmos em contato e concluirmos o seu cadastro.',
     'Os dados recebidos pelo WhatsApp são usados só para analisar a solicitação de locação e falar com você.',
     '[Prazo de retenção, forma de exclusão dos dados e canal do encarregado de dados (LGPD) — a definir pela VIPLOC.]',
   ],

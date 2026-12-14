@@ -1,4 +1,4 @@
-import { AlertTriangle, Bike, CalendarClock, FileWarning, Plus, ShieldCheck, TrendingUp, Wallet, Wrench } from 'lucide-react'
+import { AlertTriangle, Bike, CalendarClock, FileWarning, MessageCircleWarning, Plus, ShieldCheck, TrendingUp, Wallet, Wrench } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
@@ -69,6 +69,7 @@ export default function Dashboard() {
   const [r, setR] = useState<Resumo | null>(null)
   const [cobrancas, setCobrancas] = useState<CobLista[]>([])
   const [docs, setDocs] = useState<{ tipo: string; titulo: string; venc: string; link: string }[]>([])
+  const [pendentes, setPendentes] = useState(0)
   const [terminando, setTerminando] = useState<{ id: string; numero: string; cliente: string; fim: string }[]>([])
 
   useEffect(() => {
@@ -91,6 +92,8 @@ export default function Dashboard() {
         }
         const lista: { tipo: string; titulo: string; venc: string; link: string }[] = []
         if (pode('clientes')) {
+          const { count: np } = await supabase.from('clientes').select('id', { count: 'exact', head: true }).eq('cadastro_pendente', true).is('excluido_em', null)
+          setPendentes(np ?? 0)
           const { data: cnh } = await supabase.from('clientes').select('id,nome,cnh_validade').is('excluido_em', null)
             .in('status', ['ativo', 'inadimplente']).lte('cnh_validade', em30).order('cnh_validade').limit(20)
           for (const x of cnh ?? []) lista.push({ tipo: 'CNH', titulo: x.nome, venc: x.cnh_validade, link: `/admin/clientes/${x.id}` })
@@ -173,6 +176,14 @@ export default function Dashboard() {
           </Link>
         ))}
       </div>
+
+      {pendentes > 0 && (
+        <Link to="/admin/clientes?pendente=1" className="mt-3 flex items-center gap-3 rounded-2xl border border-alerta/50 bg-alerta/10 px-4 py-3 text-[14px] hover:bg-alerta/15">
+          <MessageCircleWarning size={20} className="shrink-0 text-alerta" />
+          <span className="flex-1"><strong>{pendentes} {pendentes === 1 ? 'cliente chegou' : 'clientes chegaram'} pelo chat do site</strong> e {pendentes === 1 ? 'precisa' : 'precisam'} de contato para finalizar o cadastro.</span>
+          <span className="font-semibold text-ouro-claro">Ver</span>
+        </Link>
+      )}
 
       {(r.revisoes_qtd != null || r.garantias_vencendo != null) && (
         <div className="mt-3 flex flex-wrap gap-2">

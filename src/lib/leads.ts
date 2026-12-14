@@ -28,3 +28,15 @@ export function cliqueWhatsApp(origem: string) {
   }
   registrarLead({ nome: 'Visitante do site', origem: `whatsapp:${origem}`, mensagem: 'Clicou para falar no WhatsApp.' })
 }
+
+// Atendente virtual: ao fim do pré-atendimento, cria o pré-cadastro do
+// cliente no painel (Clientes) e avisa a equipe para finalizar.
+export function cadastrarPeloChat(d: { nome: string; cpf: string; telefone: string; interesse: string; resumo: string }) {
+  if (!URL_SB || !CHAVE) return
+  fetch(`${URL_SB}/rest/v1/rpc/chat_cadastrar`, {
+    method: 'POST',
+    keepalive: true,
+    headers: { apikey: CHAVE, Authorization: `Bearer ${CHAVE}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_nome: d.nome, p_cpf: d.cpf, p_telefone: d.telefone, p_interesse: d.interesse, p_resumo: d.resumo.slice(0, 1800) }),
+  }).catch(() => {})
+}

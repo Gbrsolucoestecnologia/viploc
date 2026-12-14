@@ -1,4 +1,4 @@
-import { ArrowLeft, Ban, FileText, Pencil, Plus, Unlock } from 'lucide-react'
+import { ArrowLeft, Ban, CheckCircle2, FileText, MessageCircleWarning, Pencil, Plus, Unlock } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
@@ -80,6 +80,22 @@ export default function ClienteFicha() {
   const aberto = cobs.filter((x) => ['pendente', 'parcial', 'vencida'].includes(x.status)).reduce((s, x) => s + (x.valor - x.valor_pago), 0)
   const vencido = cobs.filter((x) => ['vencida', 'parcial'].includes(x.status) && diasAte(x.vencimento) < 0).reduce((s, x) => s + (x.valor - x.valor_pago), 0)
   const cnhDias = c.cnh_validade ? diasAte(c.cnh_validade) : null
+  const faltando = [
+    !c.data_nascimento && 'data de nascimento',
+    !c.endereco && 'endereço',
+    !(c.cnh_numero && c.cnh_categoria && c.cnh_validade) && 'CNH (número, categoria e validade)',
+    !c.profissao && 'profissão / aplicativos',
+    !c.referencia_nome && 'referência',
+  ].filter(Boolean) as string[]
+
+  async function finalizarCadastro() {
+    if (!c) return
+    const { error } = await supabase.from('clientes').update({ cadastro_pendente: false }).eq('id', c.id)
+    if (error) return avisar('erro', mensagemErro(error))
+    await supabase.from('leads').update({ status: 'em_contato' }).eq('cliente_id', c.id).eq('status', 'novo')
+    avisar('ok', 'Cadastro marcado como finalizado.')
+    carregar()
+  }
 
   return (
     <>
@@ -105,6 +121,21 @@ export default function ClienteFicha() {
           {pode('contratos', 'criar') && <button type="button" className="botao-ouro" onClick={() => ir(`/admin/contratos/novo?cliente=${c.id}`)}><Plus size={16} /> Novo contrato</button>}
         </div>
       </div>
+
+      {c.cadastro_pendente && (
+        <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-alerta/50 bg-alerta/10 p-4 sm:flex-row sm:items-center" role="alert">
+          <MessageCircleWarning size={22} className="shrink-0 text-alerta" />
+          <div className="min-w-0 flex-1 text-[14px]">
+            <p className="font-semibold">Pré-cadastro feito pelo chat do site em {dataHora(c.criado_em)}. Entre em contato para finalizar o cadastro.</p>
+            {faltando.length > 0 && <p className="mt-1 text-cinza">Falta: {faltando.join(', ')}; e os documentos (CNH, comprovante de residência e selfie).</p>}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a href={linkWhatsApp(c.telefone, `Olá, ${c.nome.split(' ')[0]}! Aqui é da VIP LOC. Recebemos seu contato pelo nosso site e vamos finalizar o seu cadastro. Pode me enviar foto da sua CNH e um comprovante de residência?`)} target="_blank" rel="noopener" className="botao-sec"><WhatsIcone /> Chamar</a>
+            {pode('clientes', 'editar') && <button type="button" className="botao-sec" onClick={() => setEditar(true)}><Pencil size={16} /> Completar dados</button>}
+            {pode('clientes', 'editar') && <button type="button" className="botao-ouro" onClick={finalizarCadastro}><CheckCircle2 size={16} /> Cadastro finalizado</button>}
+          </div>
+        </div>
+      )}
 
       <Abas
         abas={[['dados', 'Dados'], ['contratos', 'Contratos', contratos.length], ['financeiro', 'Financeiro'], ['documentos', 'Documentos'], ['ocorrencias', 'Ocorrências', ocorr.length], ['historico', 'Histórico']]}

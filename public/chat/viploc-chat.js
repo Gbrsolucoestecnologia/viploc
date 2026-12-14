@@ -12,7 +12,7 @@
   /* ---------- dados do site (vêm do próprio site) ---------- */
   function dados() {
     var d = window.__VIPLOC || {};
-    return { cfg: d.cfg || {}, motos: d.motos || [], planos: d.planos || [] };
+    return { cfg: d.cfg || {}, motos: d.motos || [], planos: d.planos || [], cadastrar: d.cadastrar };
   }
   function brl(v) {
     return v == null || !isFinite(v) ? "a consultar" : v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -50,6 +50,7 @@
     iniciado: false,
     nome: null,       // se o cliente disser o nome, a gente guarda
     cpf: null,        // sempre pedido antes de passar para o WhatsApp
+    telefone: null,   // WhatsApp com DDD, para a equipe ligar
     duvidas: [],      // perguntas que o cliente fez (vão no resumo)
     triagem: null,    // {passo, interesse, cnh, quando, erros}
     opcoes: [],       // opções da vez (para responder com número)
@@ -733,7 +734,7 @@
 
     // número de uma opção
     var mNum = t.match(/^(?:opcao |numero |n |a |o )?(\d{1,2})$/);
-    if (mNum && !(estado.triagem && /^(nome|cpf|modelo)$/.test(estado.triagem.passo || ""))) {
+    if (mNum && !(estado.triagem && /^(nome|cpf|telefone|modelo)$/.test(estado.triagem.passo || ""))) {
       var i = parseInt(mNum[1], 10) - 1;
       if (estado.opcoes.length && i >= 0 && i < estado.opcoes.length) {
         escolher(i, false);
@@ -782,11 +783,29 @@
     estado.triagem.passo = "cpf";
     msgBot([
       (estado.nome ? primeiroNome(estado.nome) + ", agora" : "Agora") + " me informe o seu CPF, por favor. 🪪",
-      "Ele vai só na mensagem para a equipe VIPLOC e não fica salvo no site.",
+      "Ele fica guardado com segurança no cadastro da VIPLOC, só para o seu atendimento.",
     ]);
     opcoes([]);
     campo.placeholder = "000.000.000-00";
     campo.inputMode = "numeric";
+    setTimeout(function () { campo.focus({ preventScroll: true }); }, 50);
+  }
+
+  // WhatsApp: 10 ou 11 dígitos com DDD (aceita +55 na frente)
+  function telefoneValido(bruto) {
+    var t = (bruto || "").replace(/\D/g, "");
+    if ((t.length === 12 || t.length === 13) && t.slice(0, 2) === "55") t = t.slice(2);
+    if (!/^[1-9][1-9]\d{8,9}$/.test(t)) return null;
+    if (t.length === 11 && t.charAt(2) !== "9") return null;
+    return t;
+  }
+
+  function pedirTelefone() {
+    estado.triagem.passo = "telefone";
+    msgBot("Qual é o seu WhatsApp com DDD? 📱 (ex.: 85 99999-9999)");
+    opcoes([]);
+    campo.placeholder = "(85) 99999-9999";
+    campo.inputMode = "tel";
     setTimeout(function () { campo.focus({ preventScroll: true }); }, 50);
   }
 
@@ -840,6 +859,7 @@
     if (!tr) return;
     if (!estado.nome) { tr.passo = "nome"; msgBot("Qual é o seu nome completo?"); opcoes([]); campo.placeholder = "Digite seu nome..."; return; }
     if (!estado.cpf) return pedirCpf();
+    if (!estado.telefone) return pedirTelefone();
     campoNormal();
     if (!tr.interesse) return perguntar("interesse", (estado.nome ? primeiroNome(estado.nome) + ", o" : "O") + " que você procura?", INTERESSES);
     if (tr.interesse === INTERESSE_VENDER) {
@@ -900,6 +920,24 @@
         return;
       }
     }
+    if (tr.passo === "telefone") {
+      var tel = telefoneValido(resposta);
+      if (tel) {
+        estado.telefone = tel;
+        tr.passo = null;
+        tr.erros = 0;
+        msgBot("WhatsApp anotado. ✅");
+        seguirTriagem();
+        return;
+      }
+      if ((resposta.match(/\d/g) || []).length >= 6) {
+        tr.erros++;
+        msgBot(tr.erros >= 2
+          ? "Esse número ainda não está certo. Digite o DDD + número (ex.: 85 99999-9999), ou 0 para voltar ao menu."
+          : "Esse número não parece válido. 🤔 Confira o DDD e digite de novo.");
+        return;
+      }
+    }
     if (tr.passo === "modelo") {
       var mod = resposta.replace(/\s+/g, " ").trim();
       var pareceMoto = /\d{2,4}|\b(cg|fan|titan|bros|biz|pop|factor|fazer|xre|lander|nmax|pcx|cb|twister|start|honda|yamaha|suzuki|crosser|lead|elite)\b/i.test(mod);
@@ -947,6 +985,7 @@
         return;
       }
       if (tr.passo === "cpf") { msgBot("Não entendi. 😅 Digite os 11 números do seu CPF, ou 0 para voltar ao menu."); return; }
+      if (tr.passo === "telefone") { msgBot("Não entendi. 😅 Digite seu WhatsApp com DDD (ex.: 85 99999-9999), ou 0 para voltar ao menu."); return; }
       if (tr.passo === "modelo") { msgBot("Não entendi. 😅 Digite o modelo e o ano da moto (ex.: CG 160 Fan 2021), ou 0 para voltar ao menu."); return; }
       msgBot("Não entendi. 😅 Responda com o número de uma das opções, ou 0 para voltar ao menu.");
       var reabrir = tr.passo;
@@ -968,6 +1007,7 @@
       "",
       "Nome: " + (estado.nome || "não informado"),
       "CPF: " + (estado.cpf || "não informado"),
+      "WhatsApp: " + (estado.telefone ? "(" + estado.telefone.slice(0, 2) + ") " + estado.telefone.slice(2, -4) + "-" + estado.telefone.slice(-4) : "não informado"),
       "Interesse: " + (tr.interesse || "-"),
     ];
     if (tr.interesse === INTERESSE_VENDER) {
@@ -980,6 +1020,12 @@
       linhas.push("", "Dúvidas que eu perguntei:");
       estado.duvidas.slice(-5).forEach(function (q) { linhas.push("- " + q.slice(0, 140)); });
     }
+    // pré-cadastro no painel da VIPLOC (a equipe recebe um alerta para finalizar)
+    try {
+      if (d.cadastrar && estado.nome && estado.cpf && estado.telefone) {
+        d.cadastrar({ nome: estado.nome, cpf: estado.cpf, telefone: estado.telefone, interesse: tr.interesse || "", resumo: linhas.slice(2).join("\n") });
+      }
+    } catch (e) { /* o atendimento pelo WhatsApp segue normalmente */ }
     var link = "https://wa.me/" + (d.cfg.whatsapp || "") + "?text=" + encodeURIComponent(linhas.join("\n"));
     var aviso = tr.interesse === INTERESSE_VENDER
       ? "Tudo certo! Seu pedido de avaliação está pronto. Fechando negócio, o pagamento é no PIX. 💸"
@@ -1027,5 +1073,5 @@
   }
 
   // usado só nos testes automáticos
-  window.__VIPLOC_chat_teste = { intencao: intencao, limparNome: limparNome, cpfValido: cpfValido };
+  window.__VIPLOC_chat_teste = { intencao: intencao, limparNome: limparNome, cpfValido: cpfValido, telefoneValido: telefoneValido };
 })();
