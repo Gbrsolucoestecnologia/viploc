@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { urlPublica } from '../lib/arquivos'
 import { useAuth } from '../lib/auth'
 import { mensagemErro } from '../lib/erros'
-import { brl, data, diaSemana, hojeISO, lerValor, placa, somarDias } from '../lib/formato'
+import { brl, data, diaSemana, hojeISO, lerValor, placa } from '../lib/formato'
 import { supabase } from '../lib/supabase'
 import { MODALIDADE, PERIODICIDADE, STATUS_CLIENTE } from '../lib/tipos'
 import { configuracoes } from '../lib/whatsapp'
@@ -31,7 +31,7 @@ export default function ContratoNovo() {
   const [modalidade, setModalidade] = useState('locacao_compra')
   const hoje = hojeISO()
   const [cond, setCond] = useState({
-    caucao: '', valor_periodo: '', periodicidade: 'semanal', num_periodos: '208', data_inicio: hoje, primeiro_vencimento: somarDias(hoje, 7),
+    caucao: '', valor_periodo: '', periodicidade: 'semanal', num_periodos: '208', data_inicio: hoje, primeiro_vencimento: hoje,
     valor_residual: '', km_semana_limite: '', multa_percentual: '', juros_dia_percentual: '', observacoes: '',
   })
   const [cronograma, setCronograma] = useState<Parcela[] | null>(null)
@@ -98,7 +98,7 @@ export default function ContratoNovo() {
     if (e) return avisar('erro', e)
     if (passo === 2 && moto) {
       if (!cond.valor_periodo && moto.valor_semanal_site) set('valor_periodo', String(moto.valor_semanal_site).replace('.', ','))
-      if (modalidade === 'locacao_mensal') setCond((x) => ({ ...x, periodicidade: 'mensal', num_periodos: x.num_periodos === '208' ? '12' : x.num_periodos, primeiro_vencimento: somarDias(x.data_inicio, 30) }))
+      if (modalidade === 'locacao_mensal') setCond((x) => ({ ...x, periodicidade: 'mensal', num_periodos: x.num_periodos === '208' ? '12' : x.num_periodos, primeiro_vencimento: x.data_inicio }))
     }
     if (passo === 3) {
       const { data: r, error } = await supabase.rpc('cronograma_preview', {
@@ -227,8 +227,8 @@ export default function ContratoNovo() {
             <Campo rotulo="Valor por período (R$)" obrigatorio>{(p) => <input {...p} inputMode="decimal" className="campo" placeholder="0,00" value={cond.valor_periodo} onChange={(e) => set('valor_periodo', e.target.value)} />}</Campo>
             <Campo rotulo="Periodicidade">{(p) => <select {...p} className="campo" value={cond.periodicidade} onChange={(e) => set('periodicidade', e.target.value)}>{Object.entries(PERIODICIDADE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>}</Campo>
             <Campo rotulo="Duração (nº de períodos)" obrigatorio>{(p) => <input {...p} inputMode="numeric" className="campo" value={cond.num_periodos} onChange={(e) => set('num_periodos', e.target.value.replace(/\D/g, ''))} />}</Campo>
-            <Campo rotulo="Data de início">{(p) => <input {...p} type="date" className="campo" value={cond.data_inicio} onChange={(e) => set('data_inicio', e.target.value)} />}</Campo>
-            <Campo rotulo="1º vencimento" ajuda={`Cai numa ${diaSemana(cond.primeiro_vencimento)}. As próximas seguem a periodicidade.`}>{(p) => <input {...p} type="date" className="campo" value={cond.primeiro_vencimento} onChange={(e) => set('primeiro_vencimento', e.target.value)} />}</Campo>
+            <Campo rotulo="Data de início">{(p) => <input {...p} type="date" className="campo" value={cond.data_inicio} onChange={(e) => { const v = e.target.value; setCond((x) => ({ ...x, data_inicio: v, primeiro_vencimento: x.primeiro_vencimento === x.data_inicio || x.primeiro_vencimento < v ? v : x.primeiro_vencimento })) }} />}</Campo>
+            <Campo rotulo="1º vencimento" ajuda={`${cond.primeiro_vencimento === cond.data_inicio ? 'Paga no dia da retirada, junto com a caução. ' : ''}Cai ${/sábado|domingo/.test(diaSemana(cond.primeiro_vencimento)) ? 'num' : 'numa'} ${diaSemana(cond.primeiro_vencimento)}. As próximas seguem a periodicidade.`}>{(p) => <input {...p} type="date" className="campo" value={cond.primeiro_vencimento} onChange={(e) => set('primeiro_vencimento', e.target.value)} />}</Campo>
             {modalidade === 'locacao_compra' && <Campo rotulo="Valor residual para compra (R$)">{(p) => <input {...p} inputMode="decimal" className="campo" placeholder="0,00" value={cond.valor_residual} onChange={(e) => set('valor_residual', e.target.value)} />}</Campo>}
             <Campo rotulo="Km por semana (opcional)">{(p) => <input {...p} inputMode="numeric" className="campo" value={cond.km_semana_limite} onChange={(e) => set('km_semana_limite', e.target.value.replace(/\D/g, ''))} />}</Campo>
             <Campo rotulo="Multa por atraso (%)" ajuda="Padrão das Configurações.">{(p) => <input {...p} inputMode="decimal" className="campo" value={cond.multa_percentual} onChange={(e) => set('multa_percentual', e.target.value)} />}</Campo>
