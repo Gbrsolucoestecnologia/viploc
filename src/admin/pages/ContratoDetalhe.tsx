@@ -126,8 +126,11 @@ export default function ContratoDetalhe() {
     ir('/admin/contratos')
   }
   async function ativar() {
-    const r = await confirmar({ titulo: 'Liberar a moto', texto: 'O contrato fica ativo, a moto passa para Alugada e todas as cobranças são geradas.', botao: 'Liberar moto' })
-    if (r.ok) rodar(() => supabase.rpc('contrato_ativar', { p_id: id }), 'Moto liberada. Contrato ativo.')
+    const semAssinatura = !temAssinada
+    const r = semAssinatura
+      ? await confirmar({ titulo: 'Liberar a moto sem contrato assinado', texto: 'Não há versão assinada. A justificativa fica registrada no histórico.', botao: 'Liberar moto', motivo: 'obrigatorio' })
+      : await confirmar({ titulo: 'Liberar a moto', texto: 'O contrato fica ativo, a moto passa para Alugada e todas as cobranças são geradas.', botao: 'Liberar moto' })
+    if (r.ok) rodar(() => supabase.rpc('contrato_ativar', { p_id: id, p_justificativa: semAssinatura ? r.motivo : null }), 'Moto liberada. Contrato ativo.')
   }
   async function encerrar(tipo: 'encerrado' | 'rescindido') {
     const r = await confirmar({
@@ -272,7 +275,7 @@ export default function ContratoDetalhe() {
           {st === 'aguardando_assinatura' && editavel && (
             <>
               <button type="button" className="botao-sec" onClick={() => setVistoria('entrega')}><ClipboardCheck size={16} /> Vistoria de entrega{vEntrega?.concluida ? ' ✓' : ''}</button>
-              <button type="button" className="botao-ouro" disabled={ocupado || !temAssinada || !vEntrega?.concluida} title={!temAssinada ? 'Marque uma versão como assinada' : !vEntrega?.concluida ? 'Conclua a vistoria de entrega' : undefined} onClick={ativar}>
+              <button type="button" className="botao-ouro" disabled={ocupado || !vEntrega?.concluida || (!temAssinada && !gerencia)} title={!vEntrega?.concluida ? 'Conclua a vistoria de entrega' : !temAssinada && !gerencia ? 'Marque uma versão como assinada' : undefined} onClick={ativar}>
                 <KeyRound size={16} /> Liberar moto
               </button>
             </>
