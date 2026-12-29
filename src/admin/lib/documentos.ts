@@ -7,7 +7,7 @@ import { configuracoes, preencher } from './whatsapp'
 
 export type DadosContrato = {
   id: string; numero: string; modalidade: string; caucao: number; valor_periodo: number; periodicidade: string; num_periodos: number
-  data_inicio: string; primeiro_vencimento: string; valor_residual: number; km_semana_limite: number | null; multa_percentual: number; juros_dia_percentual: number
+  data_inicio: string; primeiro_vencimento: string; valor_residual: number; km_semana_limite: string | null; multa_percentual: number; juros_dia_percentual: number
   cliente: { nome: string; cpf: string; rg: string; data_nascimento?: string | null; cep?: string; complemento?: string; telefone: string; email: string; endereco: string; numero: string; bairro: string; cidade: string; uf: string; cnh_numero: string; cnh_categoria: string; cnh_validade: string | null }
   moto: { placa: string; marca: string; modelo: string; ano_modelo: number | null; ano_fabricacao: number | null; cor: string; renavam: string; chassi: string; km_atual: number }
 }

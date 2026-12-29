@@ -581,7 +581,7 @@ function EditarCondicoes({ ct, onFechar, onSalvo }: { ct: Contrato; onFechar: ()
         <Campo rotulo="Início">{(p) => <input {...p} type="date" className="campo" value={f.data_inicio} onChange={(e) => set('data_inicio', e.target.value)} />}</Campo>
         <Campo rotulo="1º vencimento">{(p) => <input {...p} type="date" className="campo" value={f.primeiro_vencimento} onChange={(e) => set('primeiro_vencimento', e.target.value)} />}</Campo>
         {ct.modalidade === 'locacao_compra' && <Campo rotulo="Residual (R$)">{(p) => <input {...p} inputMode="decimal" className="campo" value={f.valor_residual} onChange={(e) => set('valor_residual', e.target.value)} />}</Campo>}
-        <Campo rotulo="Km por semana">{(p) => <input {...p} inputMode="numeric" className="campo" value={f.km_semana_limite} onChange={(e) => set('km_semana_limite', e.target.value.replace(/\D/g, ''))} />}</Campo>
+        <Campo rotulo="Km por semana">{(p) => <input {...p} className="campo" value={f.km_semana_limite} onChange={(e) => set('km_semana_limite', e.target.value)} />}</Campo>
         <Campo rotulo="Multa (%)">{(p) => <input {...p} inputMode="decimal" className="campo" value={f.multa_percentual} onChange={(e) => set('multa_percentual', e.target.value)} />}</Campo>
         <Campo rotulo="Juros ao dia (%)">{(p) => <input {...p} inputMode="decimal" className="campo" value={f.juros_dia_percentual} onChange={(e) => set('juros_dia_percentual', e.target.value)} />}</Campo>
         <Campo rotulo="Observações" className="sm:col-span-3">{(p) => <textarea {...p} rows={2} className="campo resize-none" value={f.observacoes} onChange={(e) => set('observacoes', e.target.value)} />}</Campo>
